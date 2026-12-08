@@ -2677,12 +2677,33 @@
     });
 
     async function fetchGeminiReply(chatHistoryMessages) {
-      const apiKey = window.GEMINI_API_KEY;
-      if (!apiKey || apiKey === "YOUR_GEMINI_API_KEY_HERE") {
-        throw new Error(
+      const list = Array.isArray(chatHistoryMessages) ? chatHistoryMessages : [];
+  const lastMsg = list[list.length - 1];
+  const latestText =
+    typeof lastMsg === "string"
+      ? lastMsg
+      : lastMsg?.text || lastMsg?.content || lastMsg?.parts?.[0]?.text || "";
+
+  const proxyRes = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: latestText,
+      messages: list,
+    }),
+  });
+
+  const proxyData = await proxyRes.json();
+  if (!proxyRes.ok) {
+    throw new Error(proxyData.error || "Failed to get reply from /api/chat");
+  }
+  if (proxyData.reply) {
+    return proxyData.reply;
+  }
+      
           "Gemini API key not added yet. Scroll to the very bottom of index.html and replace YOUR_GEMINI_API_KEY_HERE with your Gemini API key."
         );
-      }
+    
 
       const contents = chatHistoryMessages
         .filter(m => !m.isError)
@@ -3271,4 +3292,4 @@
 
 </body>
 </html>
-<script>window.GEMINI_API_KEY = "YOUR_GEMINI_API_KEY_HERE";</script>
+<script>window.USE_SERVER_PROXY = true; window.CHAT_ENDPOINT = "/api/chat";</script>
