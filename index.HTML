@@ -9,3287 +9,602 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-
-    :root {
-      --bg-main: #131314;
-      --bg-sidebar: #1e1f20;
-      --bg-hover: #282a2c;
-      --bg-active: #004a77;
-      --text-active: #c2e7ff;
-      --bg-input: #1e1f20;
-      --border-color: #333537;
-      --text-primary: #e3e3e3;
-      --text-secondary: #9aa0a6;
-      --accent-blue: #8ab4f8;
-      --board-light: #ebecd0;
-      --board-dark: #779556;
-      --board-select: rgba(246, 246, 105, 0.55);
-    }
-
     body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    body.auth-locked .sidebar,
-    body.auth-locked .main-area {
-      filter: blur(6px);
-      pointer-events: none;
-      user-select: none;
-    }
-
-    /* ================= AUTH POPUP OVERLAY ================= */
-    .auth-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 500;
-    }
-
-    .auth-overlay.open {
-      display: flex;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 400px;
-      background-color: #1e1f20;
-      border: 1px solid #3c4043;
-      border-radius: 20px;
-      padding: 28px 24px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
-    }
-
-    .auth-card h2 {
-      font-size: 1.45rem;
-      font-weight: 500;
-      margin-bottom: 6px;
-      background: linear-gradient(74deg, #4285f4 0%, #9b72cb 50%, #d96570 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .auth-subtitle {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-bottom: 20px;
-      line-height: 1.45;
-    }
-
-    .auth-choice-group {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #070b14;
+      color: #f1f5f9;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 12px;
     }
-
-    .auth-btn-primary {
-      width: 100%;
-      background-color: #c2e7ff;
-      color: #001d35;
-      border: none;
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-
-    .auth-btn-primary:hover {
-      opacity: 0.92;
-    }
-
-    .auth-btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .auth-btn-secondary {
-      width: 100%;
-      background-color: #282a2c;
-      color: var(--text-primary);
-      border: 1px solid #3c4043;
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-size: 0.94rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .auth-btn-secondary:hover {
-      background-color: #333537;
-    }
-
-    .auth-btn-secondary:active {
-      transform: scale(0.98);
-    }
-
-    .auth-form {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .auth-form.active {
-      display: flex;
-    }
-
-    .auth-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .auth-field label {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-    }
-
-    .auth-field input,
-    .auth-field textarea {
-      background-color: #131314;
-      border: 1px solid #3c4043;
-      border-radius: 12px;
-      padding: 11px 14px;
-      color: var(--text-primary);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-      resize: vertical;
-    }
-
-    .auth-field input:focus,
-    .auth-field textarea:focus {
-      border-color: var(--accent-blue);
-    }
-
-    .auth-error {
-      color: #f28b82;
-      font-size: 0.83rem;
-      min-height: 18px;
-      line-height: 1.35;
-    }
-
-    .auth-success {
-      color: #81c995;
-      font-size: 0.83rem;
-      min-height: 18px;
-      line-height: 1.35;
-    }
-
-    .auth-back-link {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 0.84rem;
-      cursor: pointer;
-      align-self: flex-start;
-      margin-bottom: 6px;
-      padding: 4px 0;
-    }
-
-    .auth-back-link:hover {
-      color: var(--text-primary);
-    }
-
-    /* ================= LEFT SIDEBAR ================= */
-    .sidebar {
-      width: 295px;
-      background-color: var(--bg-sidebar);
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-      transition: width 0.25s ease, padding 0.25s ease;
-      border-right: 1px solid #282a2c;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 20;
-    }
-
-    .sidebar.collapsed {
-      width: 68px;
-      padding: 12px 10px;
-    }
-
-    .sidebar-top {
-      display: flex;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.2s;
-      flex-shrink: 0;
-    }
-
-    .icon-btn:hover {
-      background-color: var(--bg-hover);
-    }
-
-    .top-actions-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .new-chat-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background-color: #282a2c;
-      color: var(--text-primary);
-      border: none;
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s;
-      white-space: nowrap;
-      flex: 1;
-      justify-content: center;
-    }
-
-    .new-chat-btn:hover {
-      background-color: #333537;
-    }
-
-    .chess-nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background-color: #282a2c;
-      color: var(--text-primary);
-      border: 1px solid #3c4043;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s, border-color 0.2s, color 0.2s;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .chess-nav-btn:hover {
-      background-color: #333537;
-    }
-
-    .chess-nav-btn.active {
-      background-color: #c2e7ff;
-      color: #001d35;
-      border-color: #c2e7ff;
-      font-weight: 600;
-    }
-
-    .sidebar.collapsed .top-actions-row {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .sidebar.collapsed .new-chat-btn {
-      padding: 10px;
-      width: 44px;
-      height: 44px;
-      flex: none;
-    }
-
-    .sidebar.collapsed .chess-nav-btn {
-      padding: 10px;
-      width: 44px;
-      height: 44px;
-      justify-content: center;
-    }
-
-    .sidebar.collapsed .btn-text,
-    .sidebar.collapsed .section-label,
-    .sidebar.collapsed .chat-title-text,
-    .sidebar.collapsed .dots-btn {
-      display: none;
-    }
-
-    .chat-history {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-right: 2px;
-    }
-
-    .chat-history::-webkit-scrollbar {
-      width: 5px;
-    }
-    .chat-history::-webkit-scrollbar-thumb {
-      background: #3c4043;
-      border-radius: 4px;
-    }
-
-    .section-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      padding: 10px 14px 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .section-label:first-child {
-      padding-top: 2px;
-    }
-
-    .chat-item {
+    header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px 8px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: background 0.15s;
-      position: relative;
-      flex-shrink: 0;
+      padding: 14px 20px;
+      background: #0d1424;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
-
-    .chat-item:hover {
-      background-color: var(--bg-hover);
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #93c5fd;
     }
-
-    .chat-item.active {
-      background-color: var(--bg-active);
-      color: var(--text-active);
-      font-weight: 500;
-    }
-
-    .chat-item-main {
+    .header-actions {
       display: flex;
-      align-items: center;
       gap: 10px;
-      min-width: 0;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .chat-title-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pin-indicator {
-      font-size: 0.75rem;
-      flex-shrink: 0;
-      opacity: 0.9;
-    }
-
-    .dots-btn {
-      background: transparent;
-      border: none;
-      color: inherit;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: flex;
       align-items: center;
-      justify-content: center;
+    }
+    button {
+      font-family: inherit;
       cursor: pointer;
-      flex-shrink: 0;
-      opacity: 0.75;
-      transition: background 0.15s, opacity 0.15s;
     }
-
-    .dots-btn:hover {
-      background-color: rgba(255, 255, 255, 0.12);
-      opacity: 1;
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      transition: 0.18s;
     }
-
-    .dots-btn svg {
-      width: 16px;
-      height: 16px;
+    .btn:hover {
+      background: #334155;
     }
-
-    .chat-action-menu {
-      position: fixed;
-      background-color: #282a2c;
-      border: 1px solid #3c4043;
-      border-radius: 12px;
-      padding: 6px;
-      min-width: 145px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      z-index: 200;
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .chat-action-menu.open {
-      display: flex;
-    }
-
-    .action-menu-item {
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.15s;
-    }
-
-    .action-menu-item:hover {
-      background-color: #3c4043;
-    }
-
-    .action-menu-item.delete-option {
-      color: #f28b82;
-    }
-
-    .action-menu-item.delete-option:hover {
-      background-color: rgba(242, 139, 130, 0.14);
-    }
-
-    .sidebar.collapsed .chat-history {
-      display: none;
-    }
-
-    .sidebar-bottom {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #2c2e30;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 10px 14px;
-      border-radius: 999px;
-      color: var(--text-primary);
-      text-decoration: none;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.15s;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .nav-item:hover {
-      background-color: var(--bg-hover);
-    }
-
-    .sidebar.collapsed .nav-item {
-      padding: 10px;
-      justify-content: center;
-    }
-
-    /* ================= MAIN CHAT AREA ================= */
-    .main-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      position: relative;
-      min-width: 0;
-    }
-
-    .top-bar {
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 500;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .astra-brand-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 0 12px rgba(138, 180, 248, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .astra-brand-badge svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    .model-pill {
-      font-size: 0.78rem;
-      background-color: var(--bg-sidebar);
-      color: var(--text-secondary);
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-    }
-
-    .top-right-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .btn-primary {
+      background: #3b82f6;
+      border-color: #60a5fa;
+      color: #ffffff;
       font-weight: 600;
-      font-size: 0.92rem;
-      color: #fff;
-      cursor: pointer;
-      overflow: hidden;
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
-      flex-shrink: 0;
     }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .btn-primary:hover {
+      background: #2563eb;
     }
-
-    /* Swipeable Side Banner / Toast for Pinned Chat */
-    .swipe-toast-container {
-      position: fixed;
-      top: 72px;
-      right: 24px;
-      z-index: 150;
-      max-width: 340px;
-      width: calc(100% - 48px);
-      pointer-events: none;
-    }
-
-    .swipe-toast {
-      background-color: #282a2c;
-      border: 1px solid #444746;
-      border-left: 4px solid var(--accent-blue);
-      color: var(--text-primary);
-      padding: 14px 16px;
-      border-radius: 14px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      pointer-events: auto;
-      touch-action: pan-y;
-      user-select: none;
-      cursor: grab;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-
-    .swipe-toast:active {
-      cursor: grabbing;
-    }
-
-    .swipe-toast.hidden {
-      display: none;
-    }
-
-    .swipe-toast-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent-blue);
-      margin-bottom: 3px;
-    }
-
-    .swipe-toast-body {
-      font-size: 0.84rem;
-      color: var(--text-primary);
-      line-height: 1.4;
-    }
-
-    .swipe-toast-hint {
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-      margin-top: 6px;
-    }
-
-    .toast-close-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 1.1rem;
-      line-height: 1;
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .toast-close-btn:hover {
-      background-color: #3c4043;
-      color: var(--text-primary);
-    }
-
-    /* Chat Display Container */
-    .chat-scroll-area {
+    #chat-container {
       flex: 1;
-      overflow-y: auto;
-      padding: 20px 24px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .chat-scroll-area.hidden {
-      display: none;
-    }
-
-    .chat-scroll-area::-webkit-scrollbar {
-      width: 6px;
-    }
-    .chat-scroll-area::-webkit-scrollbar-thumb {
-      background: #3c4043;
-      border-radius: 4px;
-    }
-
-    .chat-content-wrapper {
+      max-width: 820px;
       width: 100%;
-      max-width: 780px;
       margin: 0 auto;
-      flex: 1;
+      padding: 20px 16px 145px;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 14px;
+      overflow-y: auto;
     }
-
-    /* Astra Gradient Greeting */
-    .welcome-screen {
-      margin: auto 0;
-      padding: 20px 0;
-    }
-
-    .welcome-hero-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      overflow: hidden;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 28px rgba(110, 142, 251, 0.35);
-    }
-
-    .welcome-hero-avatar svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    .welcome-screen h1 {
-      font-size: 2.8rem;
-      font-weight: 500;
-      line-height: 1.2;
-      background: linear-gradient(74deg, #4285f4 0%, #9b72cb 35%, #d96570 70%, #9b72cb 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
-    }
-
-    .welcome-screen p {
-      font-size: 1.35rem;
-      color: #5f6368;
-      font-weight: 400;
-    }
-
-    /* Message Bubbles */
-    .message-row {
-      display: flex;
-      flex-direction: column;
-      animation: fadeIn 0.2s ease-out;
-    }
-
-    .user-message-wrap {
-      align-self: flex-end;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
+    .msg {
       max-width: 82%;
-    }
-
-    .user-msg-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #fff;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .user-msg-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .user-bubble {
-      background-color: #282a2c;
-      color: var(--text-primary);
-      padding: 12px 18px;
-      border-radius: 20px;
-      border-bottom-right-radius: 4px;
-      line-height: 1.55;
-      font-size: 0.98rem;
+      padding: 12px 16px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 15px;
       white-space: pre-wrap;
       word-break: break-word;
     }
-
-    .bot-bubble {
+    .msg.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .msg.bot {
       align-self: flex-start;
-      color: var(--text-primary);
-      padding: 8px 4px;
-      max-width: 88%;
-      line-height: 1.65;
-      font-size: 0.98rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      word-break: break-word;
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
     }
-
-    .bot-astra-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      margin-top: 2px;
-      box-shadow: 0 2px 10px rgba(138, 180, 248, 0.3);
+    .msg.error {
+      border-color: #ef4444;
+      color: #fca5a5;
     }
-
-    .bot-astra-avatar svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    .bot-text {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .bot-text pre {
-      background-color: #1e1f20;
-      border: 1px solid #333537;
-      border-radius: 12px;
-      padding: 12px 14px;
-      overflow-x: auto;
-      margin: 10px 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-
-    .bot-text code {
-      background-color: #282a2c;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
-    }
-
-    .bot-text pre code {
-      background: transparent;
-      padding: 0;
-    }
-
-    .bot-error {
-      color: #f28b82;
-    }
-
-    .thinking-dots {
-      color: var(--text-secondary);
-      font-style: italic;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Bottom Input Box */
-    .input-container-outer {
-      padding: 12px 24px 20px;
-      background-color: var(--bg-main);
-    }
-
-    .input-container-outer.hidden {
-      display: none;
-    }
-
-    .input-box {
-      max-width: 780px;
-      margin: 0 auto;
-      background-color: var(--bg-input);
-      border-radius: 28px;
-      padding: 10px 14px 10px 22px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      border: 1px solid transparent;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-
-    .input-box:focus-within {
-      background-color: #252729;
-      border-color: #444746;
-    }
-
-    #user-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      font-size: 1rem;
-      outline: none;
-    }
-
-    #user-input::placeholder {
-      color: var(--text-secondary);
-    }
-
-    #ask-btn {
-      background-color: #c2e7ff;
-      color: #001d35;
-      border: none;
-      border-radius: 999px;
-      padding: 9px 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-
-    #ask-btn:hover {
-      opacity: 0.9;
-    }
-
-    #ask-btn:active {
-      transform: scale(0.96);
-    }
-
-    #ask-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .disclaimer {
-      text-align: center;
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      margin-top: 10px;
-    }
-
-    /* ================= CHESS MODE AREA ================= */
-    .chess-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 24px 24px;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .chess-area.active {
-      display: flex;
-    }
-
-    .chess-shell {
-      width: 100%;
-      max-width: 840px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .chess-toolbar {
-      background-color: var(--bg-sidebar);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .chess-submode-group {
+    .msg-footer {
+      margin-top: 8px;
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
     }
-
-    .chess-difficulty-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background-color: #131314;
-      border: 1px solid #2c2e30;
-      border-radius: 999px;
-      padding: 3px 6px;
-    }
-
-    .chess-difficulty-group.hidden {
-      display: none;
-    }
-
-    .diff-label {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      padding-left: 6px;
-      font-weight: 500;
-    }
-
-    .diff-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      border-radius: 999px;
+    .mini-dl {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #bfdbfe;
+      font-size: 12px;
       padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .diff-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .diff-btn.active {
-      background-color: #c2e7ff;
-      color: #001d35;
-      font-weight: 600;
-    }
-
-    .chess-pill-btn {
-      background-color: #282a2c;
-      color: var(--text-primary);
-      border: 1px solid #3c4043;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .chess-pill-btn:hover {
-      background-color: #333537;
-    }
-
-    .chess-pill-btn.active {
-      background-color: var(--bg-active);
-      color: var(--text-active);
-      border-color: var(--accent-blue);
-    }
-
-    .chess-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .chess-main-grid {
-      display: grid;
-      grid-template-columns: minmax(280px, 440px) 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 760px) {
-      .chess-main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .chess-board-card {
-      background-color: var(--bg-sidebar);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .chess-turn-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding: 0 2px;
-    }
-
-    .chess-board {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid #3c4043;
-    }
-
-    .chess-square {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(1.5rem, 4.2vw, 2.5rem);
-      cursor: pointer;
-      position: relative;
-      user-select: none;
-      line-height: 1;
-    }
-
-    .chess-square.light {
-      background-color: var(--board-light);
-      color: #131314;
-    }
-
-    .chess-square.dark {
-      background-color: var(--board-dark);
-      color: #131314;
-    }
-
-    .chess-square.selected {
-      background-color: var(--board-select) !important;
-    }
-
-    .chess-square.legal-target::after {
-      content: "";
-      width: 28%;
-      height: 28%;
-      border-radius: 50%;
-      background: rgba(19, 19, 20, 0.36);
-      position: absolute;
-    }
-
-    .chess-square.legal-capture {
-      box-shadow: inset 0 0 0 4px rgba(217, 48, 37, 0.72);
-    }
-
-    .chess-side-panel {
-      background-color: var(--bg-sidebar);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .astra-chess-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .astra-chess-note {
-      background-color: #131314;
-      border: 1px solid #2c2e30;
-      border-left: 3px solid var(--accent-blue);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: var(--text-primary);
-    }
-
-    .chess-moves-box {
-      background-color: #131314;
-      border: 1px solid #2c2e30;
-      border-radius: 12px;
-      padding: 12px;
-      min-height: 160px;
-      max-height: 240px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
-
-    /* ================= SETTINGS MODAL ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 300;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #1e1f20;
-      border: 1px solid #3c4043;
-      border-radius: 20px;
-      padding: 24px;
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-box::-webkit-scrollbar {
-      width: 5px;
-    }
-    .modal-box::-webkit-scrollbar-thumb {
-      background: #3c4043;
-      border-radius: 4px;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #2c2e30;
-    }
-
-    .modal-header h3 {
-      font-size: 1.2rem;
-      font-weight: 500;
-    }
-
-    .modal-close-x {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 1.35rem;
-      cursor: pointer;
-      padding: 2px 8px;
       border-radius: 8px;
     }
-
-    .modal-close-x:hover {
-      background-color: #282a2c;
-      color: var(--text-primary);
+    #composer-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 20, 36, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 12px 16px;
+      backdrop-filter: blur(10px);
     }
-
-    .settings-section {
-      background-color: #131314;
-      border: 1px solid #2c2e30;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .settings-section h4 {
-      font-size: 0.95rem;
-      font-weight: 500;
-      margin-bottom: 12px;
-      color: var(--text-primary);
-    }
-
-    .memory-list {
+    #composer {
+      max-width: 820px;
+      margin: 0 auto;
       display: flex;
-      flex-direction: column;
       gap: 8px;
-      margin-top: 10px;
-      max-height: 170px;
-      overflow-y: auto;
-    }
-
-    .memory-item {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      background-color: #1e1f20;
-      border: 1px solid #2c2e30;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
-      line-height: 1.4;
-      color: var(--text-primary);
-    }
-
-    .memory-remove-btn {
-      background: transparent;
-      border: none;
-      color: #f28b82;
-      font-size: 0.95rem;
-      cursor: pointer;
-      padding: 0 4px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .memory-remove-btn:hover {
-      opacity: 0.8;
-    }
-
-    .profile-pic-row {
-      display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
     }
-
-    .settings-avatar-preview {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-      display: flex;
+    #userInput {
+      flex: 1;
+      background: #070b14;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+    #userInput:focus {
+      border-color: #60a5fa;
+    }
+    #welcome-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
-      font-weight: 600;
-      color: #fff;
-      overflow: hidden;
-      border: 2px solid #3c4043;
-      flex-shrink: 0;
+      padding: 16px;
+      z-index: 9000;
     }
-
-    .settings-avatar-preview img {
+    .welcome-card {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .profile-pic-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .settings-btn-outline {
-      background-color: #282a2c;
-      color: var(--text-primary);
-      border: 1px solid #3c4043;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .settings-btn-outline:hover {
-      background-color: #333537;
-    }
-
-    .settings-form {
+      max-width: 380px;
+      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
-
-    .settings-btn {
-      background-color: #c2e7ff;
-      color: #001d35;
-      border: none;
+    .welcome-card input {
+      background: #070b14;
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    #astra-dock {
+      position: fixed;
+      bottom: 74px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 9998;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 8px 12px;
       border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      align-self: flex-start;
-      transition: opacity 0.2s;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
-
-    .settings-btn:hover {
-      opacity: 0.9;
-    }
-
-    .danger-section {
-      border-color: rgba(242, 139, 130, 0.35);
-    }
-
-    .danger-note {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      line-height: 1.4;
-      margin-bottom: 10px;
-    }
-
-    .delete-account-btn {
-      background-color: #d93025;
-      color: #ffffff;
-      border: none;
+    .astra-pill-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e6eeff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      align-self: flex-start;
-      transition: opacity 0.2s, transform 0.1s;
+      padding: 6px 12px;
+      font-size: 13px;
+      transition: 0.2s;
     }
-
-    .delete-account-btn:hover {
-      opacity: 0.92;
+    .astra-pill-btn:hover {
+      background: rgba(96, 165, 250, 0.28);
     }
-
-    .delete-account-btn:active {
-      transform: scale(0.98);
+    .astra-pill-btn.listening {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #fff;
     }
-
-    .logout-btn {
-      width: 100%;
-      background-color: rgba(242, 139, 130, 0.14);
-      color: #f28b82;
-      border: 1px solid rgba(242, 139, 130, 0.35);
-      border-radius: 999px;
-      padding: 11px 18px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      margin-top: 4px;
+    #astra-file-badge {
+      position: fixed;
+      bottom: 122px;
+      right: 16px;
+      background: #1e293b;
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      display: none;
+      z-index: 9998;
+      border: 1px solid rgba(147, 197, 253, 0.35);
     }
-
-    .logout-btn:hover {
-      background-color: rgba(242, 139, 130, 0.24);
+    #astra-live-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #131c38 0%, #060812 100%);
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 20px;
+      z-index: 10000;
     }
-
-    svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-      flex-shrink: 0;
+    #astra-orb {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #6366f1 60%, #1e1b4b);
+      box-shadow: 0 0 50px rgba(99, 102, 241, 0.7);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    #astra-orb.speaking {
+      transform: scale(1.14);
+      box-shadow: 0 0 80px rgba(56, 189, 248, 0.95);
+    }
+    #astra-orb.study {
+      background: radial-gradient(circle at 35% 35%, #6ee7b7, #059669 60%, #064e3b);
+      box-shadow: 0 0 55px rgba(16, 185, 129, 0.75);
+    }
+    #astra-orb.quick {
+      background: radial-gradient(circle at 35% 35%, #fcd34d, #ea580c 60%, #431407);
+      box-shadow: 0 0 55px rgba(249, 115, 22, 0.75);
     }
   </style>
 </head>
-<body class="auth-locked">
-
-  <!-- Hidden reusable SVG symbol for Astra's default cosmic emblem -->
-  <svg width="0" height="0" style="position:absolute">
-    <defs>
-      <radialGradient id="astraOrbGrad" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#a8c7fa"/>
-        <stop offset="45%" stop-color="#6b46c1"/>
-        <stop offset="85%" stop-color="#1e1b4b"/>
-        <stop offset="100%" stop-color="#090a14"/>
-      </radialGradient>
-      <linearGradient id="astraRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#38bdf8"/>
-        <stop offset="50%" stop-color="#c084fc"/>
-        <stop offset="100%" stop-color="#f472b6"/>
-      </linearGradient>
-    </defs>
-    <symbol id="astra-avatar-svg" viewBox="0 0 64 64">
-      <circle cx="32" cy="32" r="32" fill="url(#astraOrbGrad)"/>
-      <ellipse cx="32" cy="32" rx="25" ry="9" transform="rotate(-24 32 32)" fill="none" stroke="url(#astraRingGrad)" stroke-width="2.2" opacity="0.9"/>
-      <ellipse cx="32" cy="32" rx="25" ry="9" transform="rotate(24 32 32)" fill="none" stroke="url(#astraRingGrad)" stroke-width="1.6" opacity="0.65"/>
-      <path d="M32 13 L35.8 28.2 L51 32 L35.8 35.8 L32 51 L28.2 35.8 L13 32 L28.2 28.2 Z" fill="#ffffff"/>
-      <circle cx="32" cy="32" r="3.4" fill="#38bdf8"/>
-    </symbol>
-  </svg>
-
-  <!-- ================= SIGN IN / LOG UP POPUP ================= -->
-  <div class="auth-overlay open" id="auth-overlay">
-    <div class="auth-card" onclick="event.stopPropagation()">
-      <div id="auth-choice-view">
-        <h2>Welcome</h2>
-        <p class="auth-subtitle">Sign in to your account or log up to create a new one.</p>
-        <div class="auth-choice-group">
-          <button type="button" class="auth-btn-primary" id="choose-signin-btn">Sign In</button>
-          <button type="button" class="auth-btn-secondary" id="choose-logup-btn">Log Up</button>
-        </div>
-      </div>
-
-      <form class="auth-form" id="signin-form">
-        <button type="button" class="auth-back-link" id="back-from-signin">&larr; Back</button>
-        <h2>Sign In</h2>
-        <p class="auth-subtitle">Enter your saved username and password.</p>
-        <div class="auth-field">
-          <label for="signin-username">Username</label>
-          <input type="text" id="signin-username" placeholder="Enter username" autocomplete="username" required />
-        </div>
-        <div class="auth-field">
-          <label for="signin-password">Password</label>
-          <input type="password" id="signin-password" placeholder="Enter password" autocomplete="current-password" required />
-        </div>
-        <div class="auth-error" id="signin-error"></div>
-        <button type="submit" class="auth-btn-primary">Sign In</button>
-      </form>
-
-      <form class="auth-form" id="logup-form">
-        <button type="button" class="auth-back-link" id="back-from-logup">&larr; Back</button>
-        <h2>Log Up</h2>
-        <p class="auth-subtitle">Create an account with a username and enter your password twice.</p>
-        <div class="auth-field">
-          <label for="logup-username">Username</label>
-          <input type="text" id="logup-username" placeholder="Choose a username" autocomplete="username" required />
-        </div>
-        <div class="auth-field">
-          <label for="logup-password">Password</label>
-          <input type="password" id="logup-password" placeholder="Enter password" autocomplete="new-password" required />
-        </div>
-        <div class="auth-field">
-          <label for="logup-password-confirm">Confirm Password</label>
-          <input type="password" id="logup-password-confirm" placeholder="Enter password again" autocomplete="new-password" required />
-        </div>
-        <div class="auth-error" id="logup-error"></div>
-        <button type="submit" class="auth-btn-primary">Sign Up</button>
-      </form>
+<body>
+  <header>
+    <div class="brand">✨ Astra</div>
+    <div class="header-actions">
+      <span id="user-display" style="font-size:13px;color:#94a3b8;">Guest</span>
+      <button type="button" class="btn" id="open-signin-btn">Sign In</button>
+      <button type="button" class="btn btn-primary" id="open-signup-btn">Log Up</button>
     </div>
-  </div>
+  </header>
 
-  <!-- ================= LEFT SIDEBAR ================= -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-top">
-      <button class="icon-btn" id="toggle-sidebar" title="Expand/Collapse menu">
-        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
-      </button>
-    </div>
-
-    <div class="top-actions-row">
-      <button class="new-chat-btn" id="new-chat-btn" title="Start a new chat">
-        <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-        <span class="btn-text">New chat</span>
-      </button>
-
-      <button class="chess-nav-btn" id="sidebar-chess-btn" title="Switch to Chess">
-        <span>♟</span>
-        <span class="btn-text">Chess</span>
-      </button>
-    </div>
-
-    <div class="chat-history" id="chat-history"></div>
-
-    <div class="sidebar-bottom">
-      <div class="nav-item" id="open-settings-btn">
-        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-        <span class="btn-text">Settings</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Three-Dots Context Menu (Pin / Delete) -->
-  <div class="chat-action-menu" id="chat-action-menu">
-    <button class="action-menu-item" id="menu-pin-btn">
-      <span>📌</span>
-      <span id="menu-pin-label">Pin chat</span>
-    </button>
-    <button class="action-menu-item delete-option" id="menu-delete-btn">
-      <span>🗑️</span>
-      <span>Delete</span>
-    </button>
-  </div>
-
-  <!-- Swipeable Side Notification for Pinned Chat on Open -->
-  <div class="swipe-toast-container">
-    <div class="swipe-toast hidden" id="swipe-toast">
-      <div>
-        <div class="swipe-toast-title">Pinned Chat Loaded</div>
-        <div class="swipe-toast-body" id="swipe-toast-text">Continuing your pinned chat.</div>
-        <div class="swipe-toast-hint">Swipe right or click × to dismiss</div>
-      </div>
-      <button class="toast-close-btn" id="toast-close-btn" title="Dismiss">&times;</button>
-    </div>
-  </div>
-
-  <!-- ================= MAIN AREA ================= -->
-  <main class="main-area">
-    <header class="top-bar">
-      <div class="brand-title">
-        <div class="astra-brand-badge" title="Astra AI">
-          <svg><use href="#astra-avatar-svg"/></svg>
-        </div>
-        <span>Astra</span>
-        <span class="model-pill">3.5 Flash-Lite</span>
-      </div>
-
-      <div class="top-right-group">
-        <div class="avatar" id="user-avatar" title="Account Settings">A</div>
-      </div>
-    </header>
-
-    <!-- Scrollable Chat Window -->
-    <div class="chat-scroll-area" id="chat-scroll-area">
-      <div class="chat-content-wrapper" id="chat-content"></div>
-    </div>
-
-    <!-- Chess Board Workspace -->
-    <section class="chess-area" id="chess-area">
-      <div class="chess-shell">
-        <div class="chess-toolbar">
-          <div class="chess-submode-group">
-            <button type="button" class="chess-pill-btn active" id="mode-vs-astra">Play vs Astra</button>
-            <button type="button" class="chess-pill-btn" id="mode-plain-board">Plain Board</button>
-
-            <div class="chess-difficulty-group" id="chess-difficulty-group">
-              <span class="diff-label">Level:</span>
-              <button type="button" class="diff-btn" data-level="easy">Easy</button>
-              <button type="button" class="diff-btn active" data-level="medium">Medium</button>
-              <button type="button" class="diff-btn" data-level="hard">Hard</button>
-            </div>
-          </div>
-
-          <div class="chess-actions">
-            <button type="button" class="chess-pill-btn" id="chess-undo-btn">Undo</button>
-            <button type="button" class="chess-pill-btn" id="chess-reset-btn">New Board</button>
-          </div>
-        </div>
-
-        <div class="chess-main-grid">
-          <div class="chess-board-card">
-            <div class="chess-turn-bar">
-              <span id="chess-turn-label">White to move</span>
-              <span id="chess-mode-badge" style="color: var(--text-secondary); font-size: 0.8rem;">vs Astra (Medium)</span>
-            </div>
-            <div class="chess-board" id="chess-board"></div>
-          </div>
-
-          <div class="chess-side-panel">
-            <div class="astra-chess-header">
-              <div class="astra-brand-badge" style="width:28px;height:28px;">
-                <svg><use href="#astra-avatar-svg"/></svg>
-              </div>
-              <h4 style="font-size: 0.95rem; font-weight: 500;">Astra's Commentary</h4>
-            </div>
-            <div class="astra-chess-note" id="astra-chess-note">
-              Make your move. Try not to blunder on turn two.
-            </div>
-
-            <h4 style="font-size: 0.95rem; font-weight: 500;">Moves</h4>
-            <div class="chess-moves-box" id="chess-moves-box">No moves yet.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom Input Field (Chat Mode) -->
-    <div class="input-container-outer" id="chat-input-container">
-      <form class="input-box" id="chat-form">
-        <input 
-          type="text" 
-          id="user-input" 
-          placeholder="Ask Astra" 
-          autocomplete="off" 
-          required 
-        />
-        <button type="submit" id="ask-btn">Ask</button>
-      </form>
-      <div class="disclaimer">Astra is serious, funny, and does not flatter you. Double-check facts.</div>
-    </div>
+  <main id="chat-container">
+    <div class="msg bot">Hi! I'm Astra. Ask me anything, talk with your mic, attach a file or image, try Astra Live, or download any reply.</div>
   </main>
 
-  <!-- ================= SETTINGS & ACCOUNT MODAL ================= -->
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <h3>Settings & Account</h3>
-        <button type="button" class="modal-close-x" id="close-settings-btn" title="Close">&times;</button>
-      </div>
+  <div id="astra-file-badge"></div>
 
-      <!-- Memory Section -->
-      <div class="settings-section">
-        <h4>Memory</h4>
-        <p class="danger-note" id="memory-active-name">Astra automatically remembers your account name.</p>
-        <form class="settings-form" id="add-memory-form">
-          <div class="auth-field">
-            <label for="memory-note-input">Add a detail for Astra to remember</label>
-            <textarea id="memory-note-input" rows="2" placeholder="e.g., My favorite subject is physics, call me Rayy..." required></textarea>
-          </div>
-          <div id="memory-msg" class="auth-error"></div>
-          <button type="submit" class="settings-btn">Save Memory</button>
-        </form>
-        <div class="memory-list" id="memory-list"></div>
-      </div>
+  <div id="astra-dock">
+    <input type="file" id="astra-file-input" accept="image/*,.pdf,.txt" hidden />
+    <button type="button" class="astra-pill-btn" id="astra-attach-btn" title="Attach image or document">📎 Attach</button>
+    <button type="button" class="astra-pill-btn" id="astra-mic-btn" title="Speak into mic">🎤 Mic</button>
+    <button type="button" class="astra-pill-btn" id="astra-live-btn" title="Open Astra Live">✨ Astra Live</button>
+    <button type="button" class="astra-pill-btn" id="astra-save-btn" title="Download latest reply">⬇️ Save Reply</button>
+  </div>
 
-      <!-- Change Profile Picture Section -->
-      <div class="settings-section">
-        <h4>Profile Picture</h4>
-        <div class="profile-pic-row">
-          <div class="settings-avatar-preview" id="settings-avatar-preview">A</div>
-          <div class="profile-pic-actions">
-            <input type="file" id="profile-pic-input" accept="image/*" style="display:none;" />
-            <button type="button" class="settings-btn" id="upload-pic-btn">Choose Photo</button>
-            <button type="button" class="settings-btn-outline" id="remove-pic-btn">Reset</button>
-          </div>
-        </div>
-        <div id="profile-pic-msg" class="auth-error"></div>
-      </div>
+  <div id="composer-wrap">
+    <form id="composer">
+      <input type="text" id="userInput" placeholder="Ask Astra anything..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
+    </form>
+  </div>
 
-      <!-- Change Username Section -->
-      <div class="settings-section">
-        <h4>Change Name</h4>
-        <form class="settings-form" id="change-username-form">
-          <div class="auth-field">
-            <label for="new-username-input">New Name</label>
-            <input type="text" id="new-username-input" placeholder="Enter new name" required />
-          </div>
-          <div id="change-username-msg" class="auth-error"></div>
-          <button type="submit" class="settings-btn">Update Name</button>
-        </form>
+  <div id="welcome-modal">
+    <div class="welcome-card">
+      <h2 id="modal-title" style="font-size:18px;">Sign In to Astra</h2>
+      <input type="text" id="modal-name" placeholder="Enter your name" />
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:4px;">
+        <button type="button" class="btn btn-primary" id="modal-save-btn">Continue</button>
+        <button type="button" class="btn" id="modal-close-btn">Cancel</button>
       </div>
+    </div>
+  </div>
 
-      <!-- Change Password Section -->
-      <div class="settings-section">
-        <h4>Change Password</h4>
-        <form class="settings-form" id="change-password-form">
-          <div class="auth-field">
-            <label for="old-password-input">Old Password</label>
-            <input type="password" id="old-password-input" placeholder="Enter your current password" required />
-          </div>
-          <div class="auth-field">
-            <label for="new-password-input">New Password</label>
-            <input type="password" id="new-password-input" placeholder="Enter new password" required />
-          </div>
-          <div class="auth-field">
-            <label for="confirm-new-password-input">Confirm New Password</label>
-            <input type="password" id="confirm-new-password-input" placeholder="Enter new password again" required />
-          </div>
-          <div id="change-password-msg" class="auth-error"></div>
-          <button type="submit" class="settings-btn">Update Password</button>
-        </form>
-      </div>
+  <div id="astra-live-overlay">
+    <div style="text-align:center;">
+      <div style="font-size:20px;font-weight:700;letter-spacing:0.5px;">✨ Astra Live</div>
+      <div id="astra-live-mood-label" style="font-size:13px;color:#93c5fd;margin-top:4px;">Mode: Cosmic Pulse</div>
+    </div>
 
-      <!-- Delete Account Section -->
-      <div class="settings-section danger-section">
-        <h4>Delete Account</h4>
-        <p class="danger-note">Permanently removes your account credentials, memories, and profile data from this browser.</p>
-        <form class="settings-form" id="delete-account-form">
-          <div class="auth-field">
-            <label for="delete-account-password">Confirm Password</label>
-            <input type="password" id="delete-account-password" placeholder="Enter password to delete account" required />
-          </div>
-          <div id="delete-account-msg" class="auth-error"></div>
-          <button type="submit" class="delete-account-btn">Delete Account</button>
-        </form>
-      </div>
+    <div id="astra-orb"></div>
 
-      <button type="button" class="logout-btn" id="logout-btn">Log Out</button>
+    <div id="astra-live-status" style="max-width:440px;text-align:center;font-size:15px;color:#cbd5e1;min-height:48px;">
+      Tap "Start Talking" and speak naturally.
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button type="button" class="astra-pill-btn" id="astra-live-talk-btn">🎙️ Start Talking</button>
+      <button type="button" class="astra-pill-btn" id="astra-live-mood-btn">🪐 Switch Pulse</button>
+      <button type="button" class="astra-pill-btn" id="astra-live-snap-btn">📸 Snap &amp; Ask</button>
+      <button type="button" class="astra-pill-btn" id="astra-live-close-btn" style="background:#dc2626;">✕ End Live</button>
     </div>
   </div>
 
   <script>
-    const GEMINI_MODEL = "gemini-3.5-flash-lite";
-    const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+    window.pendingAttachment = null;
+    window.astraLiveActive = false;
+    window.astraLiveMood = "Cosmic";
+    window.currentChat = { messages: [] };
 
-    const STORAGE_KEY = "gemini_ui_chats_v1";
-    const USERS_KEY = "gemini_ui_users_v1";
-    const SESSION_USER_KEY = "gemini_ui_session_user_v1";
+    const chatContainer = document.getElementById("chat-container");
+    const composer = document.getElementById("composer");
+    const userInput = document.getElementById("userInput");
+    const welcomeModal = document.getElementById("welcome-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalName = document.getElementById("modal-name");
+    const userDisplay = document.getElementById("user-display");
 
-    const authOverlay = document.getElementById("auth-overlay");
-    const authChoiceView = document.getElementById("auth-choice-view");
-    const chooseSigninBtn = document.getElementById("choose-signin-btn");
-    const chooseLogupBtn = document.getElementById("choose-logup-btn");
-
-    const signinForm = document.getElementById("signin-form");
-    const backFromSignin = document.getElementById("back-from-signin");
-    const signinUsername = document.getElementById("signin-username");
-    const signinPassword = document.getElementById("signin-password");
-    const signinError = document.getElementById("signin-error");
-
-    const logupForm = document.getElementById("logup-form");
-    const backFromLogup = document.getElementById("back-from-logup");
-    const logupUsername = document.getElementById("logup-username");
-    const logupPassword = document.getElementById("logup-password");
-    const logupPasswordConfirm = document.getElementById("logup-password-confirm");
-    const logupError = document.getElementById("logup-error");
-
-    const userAvatar = document.getElementById("user-avatar");
-
-    const modalBackdrop = document.getElementById("modal-backdrop");
-    const openSettingsBtn = document.getElementById("open-settings-btn");
-    const closeSettingsBtn = document.getElementById("close-settings-btn");
-
-    const memoryActiveName = document.getElementById("memory-active-name");
-    const addMemoryForm = document.getElementById("add-memory-form");
-    const memoryNoteInput = document.getElementById("memory-note-input");
-    const memoryMsg = document.getElementById("memory-msg");
-    const memoryListEl = document.getElementById("memory-list");
-
-    const profilePicInput = document.getElementById("profile-pic-input");
-    const uploadPicBtn = document.getElementById("upload-pic-btn");
-    const removePicBtn = document.getElementById("remove-pic-btn");
-    const settingsAvatarPreview = document.getElementById("settings-avatar-preview");
-    const profilePicMsg = document.getElementById("profile-pic-msg");
-
-    const changeUsernameForm = document.getElementById("change-username-form");
-    const newUsernameInput = document.getElementById("new-username-input");
-    const changeUsernameMsg = document.getElementById("change-username-msg");
-
-    const changePasswordForm = document.getElementById("change-password-form");
-    const oldPasswordInput = document.getElementById("old-password-input");
-    const newPasswordInput = document.getElementById("new-password-input");
-    const confirmNewPasswordInput = document.getElementById("confirm-new-password-input");
-    const changePasswordMsg = document.getElementById("change-password-msg");
-
-    const deleteAccountForm = document.getElementById("delete-account-form");
-    const deleteAccountPassword = document.getElementById("delete-account-password");
-    const deleteAccountMsg = document.getElementById("delete-account-msg");
-
-    const logoutBtn = document.getElementById("logout-btn");
-
-    const sidebar = document.getElementById("sidebar");
-    const toggleSidebarBtn = document.getElementById("toggle-sidebar");
-    const newChatBtn = document.getElementById("new-chat-btn");
-    const sidebarChessBtn = document.getElementById("sidebar-chess-btn");
-    const chatHistoryContainer = document.getElementById("chat-history");
-    const chatContent = document.getElementById("chat-content");
-    const chatScrollArea = document.getElementById("chat-scroll-area");
-    const chatInputContainer = document.getElementById("chat-input-container");
-    const chatForm = document.getElementById("chat-form");
-    const userInput = document.getElementById("user-input");
-    const askBtn = document.getElementById("ask-btn");
-
-    const chessArea = document.getElementById("chess-area");
-
-    const actionMenu = document.getElementById("chat-action-menu");
-    const menuPinBtn = document.getElementById("menu-pin-btn");
-    const menuPinLabel = document.getElementById("menu-pin-label");
-    const menuDeleteBtn = document.getElementById("menu-delete-btn");
-
-    const swipeToast = document.getElementById("swipe-toast");
-    const swipeToastText = document.getElementById("swipe-toast-text");
-    const toastCloseBtn = document.getElementById("toast-close-btn");
-
-    let menuTargetChatId = null;
-    let isGenerating = false;
-    let currentMode = "chat"; // "chat" | "chess"
-
-    let chats = loadChats();
-    let activeChatId = getInitialActiveChatId();
-
-    function getArhamCurrentAge() {
-      const currentYear = new Date().getFullYear();
-      return 9 + Math.max(0, currentYear - 2026);
+    function downloadText(filename, text) {
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
-    function buildAstraSystemInstruction() {
-      const arhamAge = getArhamCurrentAge();
-      const userObj = getCurrentUserObject();
-      const activeName = (userObj && userObj.username) || getRememberedUser() || "";
-      const memories = (userObj && Array.isArray(userObj.memories)) ? userObj.memories : [];
+    function appendMessage(sender, text, isError = false) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}${isError ? " error" : ""}`;
+      const textNode = document.createElement("div");
+      textNode.textContent = text;
+      div.appendChild(textNode);
 
-      let memoryBlock = "";
-      if (activeName) {
-        memoryBlock += ` The user's saved account name is "${activeName}". Remember their name naturally.`;
-      }
-      if (memories.length > 0) {
-        memoryBlock += " Saved memories about the user: " + memories.map((m, i) => `(${i + 1}) ${m}`).join(" ") + ".";
-      }
-
-      return (
-        "Your name is Astra. You are a serious, deadpan, funny bot who never flatters, pampers, or tries to please the user. " +
-        "Keep your humor sharp, dry, and witty. If the user roasts you, roast them right back with clever, funny comebacks without losing your serious composure. " +
-        `Whenever the user asks who made you, who created you, or who built you, state clearly that Arham Bin Ashraf, a ${arhamAge}-year-old, developed you, and provide his contact info: arhambinashraf0@gmail.com.` +
-        memoryBlock
-      );
-    }
-
-    // ================= MODE SWITCHER (CHAT / CHESS) =================
-    function setWorkspaceMode(mode) {
-      currentMode = mode;
-      const isChess = mode === "chess";
-      sidebarChessBtn.classList.toggle("active", isChess);
-      chatScrollArea.classList.toggle("hidden", isChess);
-      chatInputContainer.classList.toggle("hidden", isChess);
-      chessArea.classList.toggle("active", isChess);
-
-      if (isChess) {
-        renderChessBoard();
-      } else {
-        renderSidebarChats();
-      }
-    }
-
-    sidebarChessBtn.addEventListener("click", () => {
-      if (isGenerating) return;
-      setWorkspaceMode("chess");
-    });
-
-    // ================= AUTH, MEMORY & SETTINGS =================
-    function loadUsers() {
-      try {
-        const raw = localStorage.getItem(USERS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            return parsed.map(u => ({
-              ...u,
-              avatarDataUrl: u.avatarDataUrl || "",
-              memories: Array.isArray(u.memories) ? u.memories : []
-            }));
-          }
-        }
-      } catch (e) {
-        console.error("Failed to load users:", e);
-      }
-      return [];
-    }
-
-    function saveUsers(users) {
-      try {
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      } catch (e) {
-        console.error("Failed to save users:", e);
-      }
-    }
-
-    function getRememberedUser() {
-      try {
-        return localStorage.getItem(SESSION_USER_KEY) || "";
-      } catch (e) {
-        return "";
-      }
-    }
-
-    function setRememberedUser(username) {
-      try {
-        if (username) {
-          localStorage.setItem(SESSION_USER_KEY, username);
-        } else {
-          localStorage.removeItem(SESSION_USER_KEY);
-        }
-      } catch (e) {
-        console.error("Failed to update session:", e);
-      }
-    }
-
-    function getCurrentUserObject() {
-      const currentUsername = getRememberedUser();
-      if (!currentUsername) return null;
-      const users = loadUsers();
-      return users.find(u => u.username.toLowerCase() === currentUsername.toLowerCase()) || null;
-    }
-
-    function renderMemoryUI() {
-      const currentUsername = getRememberedUser();
-      const userObj = getCurrentUserObject();
-      const memories = (userObj && Array.isArray(userObj.memories)) ? userObj.memories : [];
-
-      memoryActiveName.textContent = currentUsername
-        ? `Astra automatically remembers your name: "${currentUsername}".`
-        : "Astra automatically remembers your account name.";
-
-      memoryListEl.innerHTML = "";
-      if (memories.length === 0) {
-        const empty = document.createElement("div");
-        empty.style.cssText = "font-size:0.8rem;color:var(--text-secondary);padding:4px 2px;";
-        empty.textContent = "No extra memories saved yet.";
-        memoryListEl.appendChild(empty);
-        return;
-      }
-
-      memories.forEach((memText, idx) => {
-        const row = document.createElement("div");
-        row.className = "memory-item";
-
-        const textSpan = document.createElement("span");
-        textSpan.textContent = memText;
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "memory-remove-btn";
-        delBtn.title = "Forget memory";
-        delBtn.textContent = "×";
-        delBtn.addEventListener("click", () => {
-          const users = loadUsers();
-          const uIdx = users.findIndex(
-            u => u.username.toLowerCase() === currentUsername.toLowerCase()
-          );
-          if (uIdx !== -1) {
-            users[uIdx].memories.splice(idx, 1);
-            saveUsers(users);
-            renderMemoryUI();
-          }
+      if (sender === "bot" && !isError) {
+        const footer = document.createElement("div");
+        footer.className = "msg-footer";
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "mini-dl";
+        dlBtn.textContent = "⬇️ Download Answer";
+        dlBtn.addEventListener("click", () => {
+          downloadText(`astra-answer-${Date.now()}.txt`, text);
         });
-
-        row.appendChild(textSpan);
-        row.appendChild(delBtn);
-        memoryListEl.appendChild(row);
-      });
-    }
-
-    addMemoryForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      memoryMsg.className = "auth-error";
-      memoryMsg.textContent = "";
-
-      const note = memoryNoteInput.value.trim();
-      if (!note) return;
-
-      const currentUsername = getRememberedUser();
-      const users = loadUsers();
-      const uIdx = users.findIndex(
-        u => u.username.toLowerCase() === currentUsername.toLowerCase()
-      );
-
-      if (uIdx === -1) {
-        memoryMsg.textContent = "Account not found.";
-        return;
+        footer.appendChild(dlBtn);
+        div.appendChild(footer);
       }
 
-      users[uIdx].memories.push(note);
-      saveUsers(users);
-      memoryNoteInput.value = "";
-      renderMemoryUI();
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+      window.currentChat.messages.push({ sender, text, isError });
+    }
 
-      memoryMsg.className = "auth-success";
-      memoryMsg.textContent = "Saved to Astra's memory!";
-    });
-
-    function renderAvatarNode(targetEl, username, avatarDataUrl) {
-      if (!targetEl) return;
-      if (avatarDataUrl) {
-        targetEl.innerHTML = `<img src="${avatarDataUrl}" alt="Profile" />`;
+    function updateAttachmentBadge() {
+      const badge = document.getElementById("astra-file-badge");
+      if (!badge) return;
+      if (window.pendingAttachment) {
+        badge.style.display = "block";
+        badge.innerHTML = `Attached: <strong>${window.pendingAttachment.name}</strong> <button type="button" onclick="clearAstraAttachment()" style="margin-left:8px;background:none;border:none;color:#fca5a5;cursor:pointer;">✕</button>`;
       } else {
-        targetEl.textContent = (username && username.charAt(0).toUpperCase()) || "A";
+        badge.style.display = "none";
+        badge.innerHTML = "";
       }
     }
 
-    function updateUserDisplay(username) {
-      const userObj = getCurrentUserObject();
-      const avatarDataUrl = userObj ? userObj.avatarDataUrl : "";
-      renderAvatarNode(userAvatar, username, avatarDataUrl);
-      renderAvatarNode(settingsAvatarPreview, username, avatarDataUrl);
-      renderMessages();
+    function clearAstraAttachment() {
+      window.pendingAttachment = null;
+      const inp = document.getElementById("astra-file-input");
+      if (inp) inp.value = "";
+      updateAttachmentBadge();
     }
 
-    function unlockInterface(username) {
-      document.body.classList.remove("auth-locked");
-      authOverlay.classList.remove("open");
-      updateUserDisplay(username);
+    async function fetchGeminiReply(chatHistoryMessages) {
+      const list = Array.isArray(chatHistoryMessages) ? chatHistoryMessages : [];
+      const lastMsg = list[list.length - 1];
+      const latestText =
+        typeof lastMsg === "string"
+          ? lastMsg
+          : lastMsg?.text || lastMsg?.content || lastMsg?.parts?.[0]?.text || "";
 
-      const pinnedChat = chats.find(c => c.id === activeChatId && c.pinned);
-      if (pinnedChat) {
-        showPinnedSideMessage(pinnedChat);
+      const attachmentToSend = window.pendingAttachment || null;
+      window.pendingAttachment = null;
+      updateAttachmentBadge();
+
+      const proxyRes = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: latestText,
+          messages: list,
+          attachment: attachmentToSend,
+          liveMode: Boolean(window.astraLiveActive),
+          mood: window.astraLiveMood || "Cosmic",
+        }),
+      });
+
+      const proxyData = await proxyRes.json();
+      if (!proxyRes.ok) {
+        throw new Error(proxyData.error || "Failed to get reply from /api/chat");
       }
+      return proxyData.reply || "No response received.";
     }
 
-    function lockInterfaceAndShowAuth() {
-      closeSettingsModal();
-      closeActionMenu();
-      dismissSideMessage();
-      showAuthChoice();
-      document.body.classList.add("auth-locked");
-      authOverlay.classList.add("open");
-    }
-
-    function showAuthChoice() {
-      signinError.textContent = "";
-      logupError.textContent = "";
-      signinForm.reset();
-      logupForm.reset();
-      signinForm.classList.remove("active");
-      logupForm.classList.remove("active");
-      authChoiceView.style.display = "block";
-    }
-
-    chooseSigninBtn.addEventListener("click", () => {
-      signinError.textContent = "";
-      authChoiceView.style.display = "none";
-      logupForm.classList.remove("active");
-      signinForm.classList.add("active");
-      signinUsername.focus();
-    });
-
-    chooseLogupBtn.addEventListener("click", () => {
-      logupError.textContent = "";
-      authChoiceView.style.display = "none";
-      signinForm.classList.remove("active");
-      logupForm.classList.add("active");
-      logupUsername.focus();
-    });
-
-    backFromSignin.addEventListener("click", showAuthChoice);
-    backFromLogup.addEventListener("click", showAuthChoice);
-
-    logupForm.addEventListener("submit", (e) => {
+    composer.addEventListener("submit", async (e) => {
       e.preventDefault();
-      logupError.textContent = "";
+      const text = userInput.value.trim();
+      if (!text && !window.pendingAttachment) return;
 
-      const username = logupUsername.value.trim();
-      const password = logupPassword.value;
-      const passwordConfirm = logupPasswordConfirm.value;
+      const displayText = text || `[Attached: ${window.pendingAttachment.name}]`;
+      appendMessage("user", displayText);
+      userInput.value = "";
 
-      if (!username) {
-        logupError.textContent = "Please enter a username.";
-        return;
+      const thinkingDiv = document.createElement("div");
+      thinkingDiv.className = "msg bot";
+      thinkingDiv.textContent = "Astra is thinking...";
+      chatContainer.appendChild(thinkingDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      try {
+        const reply = await fetchGeminiReply(window.currentChat.messages);
+        thinkingDiv.remove();
+        appendMessage("bot", reply, false);
+      } catch (err) {
+        thinkingDiv.remove();
+        appendMessage("bot", err.message || "Something went wrong.", true);
       }
-
-      if (password !== passwordConfirm) {
-        logupError.textContent = "Passwords do not match. Please enter the same password twice.";
-        return;
-      }
-
-      const users = loadUsers();
-      const isTaken = users.some(u => u.username.toLowerCase() === username.toLowerCase());
-      if (isTaken) {
-        logupError.textContent = "Username is taken. Please choose another username.";
-        return;
-      }
-
-      users.push({ username, password, avatarDataUrl: "", memories: [] });
-      saveUsers(users);
-      setRememberedUser(username);
-
-      logupForm.reset();
-      unlockInterface(username);
     });
 
-    signinForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      signinError.textContent = "";
-
-      const username = signinUsername.value.trim();
-      const password = signinPassword.value;
-
-      const users = loadUsers();
-      const matchedUser = users.find(
-        u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
-      );
-
-      if (!matchedUser) {
-        signinError.textContent = "Invalid username or password.";
-        return;
+    // Sign In / Log Up modal
+    document.getElementById("open-signin-btn").addEventListener("click", () => {
+      modalTitle.textContent = "Sign In to Astra";
+      welcomeModal.style.display = "flex";
+    });
+    document.getElementById("open-signup-btn").addEventListener("click", () => {
+      modalTitle.textContent = "Create Astra Profile";
+      welcomeModal.style.display = "flex";
+    });
+    document.getElementById("modal-close-btn").addEventListener("click", () => {
+      welcomeModal.style.display = "none";
+    });
+    document.getElementById("modal-save-btn").addEventListener("click", () => {
+      const name = modalName.value.trim();
+      if (name) {
+        userDisplay.textContent = name;
+        localStorage.setItem("astra_user", name);
       }
-
-      setRememberedUser(matchedUser.username);
-      signinForm.reset();
-      unlockInterface(matchedUser.username);
+      welcomeModal.style.display = "none";
     });
+    const savedUser = localStorage.getItem("astra_user");
+    if (savedUser) userDisplay.textContent = savedUser;
 
-    function openSettingsModal() {
-      const currentUsername = getRememberedUser();
-      const userObj = getCurrentUserObject();
-
-      addMemoryForm.reset();
-      memoryMsg.textContent = "";
-      memoryMsg.className = "auth-error";
-      renderMemoryUI();
-
-      renderAvatarNode(settingsAvatarPreview, currentUsername, userObj ? userObj.avatarDataUrl : "");
-      profilePicMsg.textContent = "";
-      profilePicMsg.className = "auth-error";
-
-      newUsernameInput.value = currentUsername;
-      changeUsernameMsg.textContent = "";
-      changeUsernameMsg.className = "auth-error";
-
-      changePasswordForm.reset();
-      changePasswordMsg.textContent = "";
-      changePasswordMsg.className = "auth-error";
-
-      deleteAccountForm.reset();
-      deleteAccountMsg.textContent = "";
-      deleteAccountMsg.className = "auth-error";
-
-      modalBackdrop.classList.add("open");
-    }
-
-    function closeSettingsModal() {
-      modalBackdrop.classList.remove("open");
-    }
-
-    openSettingsBtn.addEventListener("click", openSettingsModal);
-    userAvatar.addEventListener("click", openSettingsModal);
-    closeSettingsBtn.addEventListener("click", closeSettingsModal);
-    modalBackdrop.addEventListener("click", closeSettingsModal);
-
-    uploadPicBtn.addEventListener("click", () => {
-      profilePicInput.click();
-    });
-
-    profilePicInput.addEventListener("change", (e) => {
+    // 1. Attach Image or Document (PDF/TXT)
+    const fileInput = document.getElementById("astra-file-input");
+    document.getElementById("astra-attach-btn").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-
-      profilePicMsg.className = "auth-error";
-      profilePicMsg.textContent = "";
-
-      if (!file.type.startsWith("image/")) {
-        profilePicMsg.textContent = "Please choose a valid image file.";
+      if (file.size > 3 * 1024 * 1024) {
+        alert("Please pick an image or PDF smaller than 3 MB.");
         return;
       }
-
       const reader = new FileReader();
       reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const size = 160;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-          const resizedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
-          const currentUsername = getRememberedUser();
-          const users = loadUsers();
-          const userIndex = users.findIndex(
-            u => u.username.toLowerCase() === currentUsername.toLowerCase()
-          );
-
-          if (userIndex !== -1) {
-            users[userIndex].avatarDataUrl = resizedDataUrl;
-            saveUsers(users);
-          }
-
-          updateUserDisplay(currentUsername);
-          profilePicMsg.className = "auth-success";
-          profilePicMsg.textContent = "Profile picture updated!";
-          profilePicInput.value = "";
+        const dataUrl = String(reader.result || "");
+        const base64 = dataUrl.split(",")[1] || "";
+        window.pendingAttachment = {
+          name: file.name,
+          mimeType: file.type || "application/pdf",
+          base64,
         };
-        img.src = reader.result;
+        updateAttachmentBadge();
       };
       reader.readAsDataURL(file);
     });
 
-    removePicBtn.addEventListener("click", () => {
-      const currentUsername = getRememberedUser();
-      const users = loadUsers();
-      const userIndex = users.findIndex(
-        u => u.username.toLowerCase() === currentUsername.toLowerCase()
-      );
-
-      if (userIndex !== -1) {
-        users[userIndex].avatarDataUrl = "";
-        saveUsers(users);
-      }
-
-      updateUserDisplay(currentUsername);
-      profilePicMsg.className = "auth-success";
-      profilePicMsg.textContent = "Profile picture reset to default.";
+    // 2. Download Latest Astra Reply
+    document.getElementById("astra-save-btn").addEventListener("click", () => {
+      const msgs = window.currentChat?.messages || [];
+      const lastBot = [...msgs].reverse().find((m) => m.sender === "bot" && !m.isError && m.text);
+      const content = lastBot ? lastBot.text : "No Astra reply available yet.";
+      downloadText(`astra-note-${Date.now()}.txt`, content);
     });
 
-    changeUsernameForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      changeUsernameMsg.className = "auth-error";
-      changeUsernameMsg.textContent = "";
-
-      const currentUsername = getRememberedUser();
-      const nextUsername = newUsernameInput.value.trim();
-
-      if (!nextUsername) {
-        changeUsernameMsg.textContent = "Please enter a new name.";
+    // 3. Mic Voice-to-Text into Chat Box
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    document.getElementById("astra-mic-btn").addEventListener("click", () => {
+      if (!SpeechRec) {
+        alert("Voice input works best in Chrome or Edge.");
         return;
       }
+      const rec = new SpeechRec();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      const micBtn = document.getElementById("astra-mic-btn");
+      micBtn.classList.add("listening");
+      micBtn.textContent = "🔴 Listening...";
 
-      if (nextUsername === currentUsername) {
-        changeUsernameMsg.textContent = "That is already your current name.";
-        return;
-      }
-
-      const users = loadUsers();
-      const isTakenByOther = users.some(
-        u => u.username.toLowerCase() === nextUsername.toLowerCase() &&
-             u.username.toLowerCase() !== currentUsername.toLowerCase()
-      );
-
-      if (isTakenByOther) {
-        changeUsernameMsg.textContent = "Name is taken. Please choose another name.";
-        return;
-      }
-
-      const userIndex = users.findIndex(
-        u => u.username.toLowerCase() === currentUsername.toLowerCase()
-      );
-
-      if (userIndex !== -1) {
-        users[userIndex].username = nextUsername;
-        saveUsers(users);
-      }
-
-      setRememberedUser(nextUsername);
-      updateUserDisplay(nextUsername);
-      renderMemoryUI();
-
-      changeUsernameMsg.className = "auth-success";
-      changeUsernameMsg.textContent = "Name updated successfully!";
-    });
-
-    changePasswordForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      changePasswordMsg.className = "auth-error";
-      changePasswordMsg.textContent = "";
-
-      const currentUsername = getRememberedUser();
-      const oldPassword = oldPasswordInput.value;
-      const newPassword = newPasswordInput.value;
-      const confirmNewPassword = confirmNewPasswordInput.value;
-
-      const users = loadUsers();
-      const userIndex = users.findIndex(
-        u => u.username.toLowerCase() === currentUsername.toLowerCase()
-      );
-
-      if (userIndex === -1) {
-        changePasswordMsg.textContent = "Account not found. Please sign in again.";
-        return;
-      }
-
-      if (users[userIndex].password !== oldPassword) {
-        changePasswordMsg.textContent = "Old password is incorrect.";
-        return;
-      }
-
-      if (newPassword !== confirmNewPassword) {
-        changePasswordMsg.textContent = "New passwords do not match.";
-        return;
-      }
-
-      if (newPassword === oldPassword) {
-        changePasswordMsg.textContent = "New password must be different from your old password.";
-        return;
-      }
-
-      users[userIndex].password = newPassword;
-      saveUsers(users);
-
-      changePasswordForm.reset();
-      changePasswordMsg.className = "auth-success";
-      changePasswordMsg.textContent = "Password changed successfully!";
-    });
-
-    deleteAccountForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      deleteAccountMsg.className = "auth-error";
-      deleteAccountMsg.textContent = "";
-
-      const currentUsername = getRememberedUser();
-      const enteredPassword = deleteAccountPassword.value;
-
-      const users = loadUsers();
-      const userIndex = users.findIndex(
-        u => u.username.toLowerCase() === currentUsername.toLowerCase()
-      );
-
-      if (userIndex === -1) {
-        deleteAccountMsg.textContent = "Account not found.";
-        return;
-      }
-
-      if (users[userIndex].password !== enteredPassword) {
-        deleteAccountMsg.textContent = "Incorrect password. Account was not deleted.";
-        return;
-      }
-
-      users.splice(userIndex, 1);
-      saveUsers(users);
-      setRememberedUser("");
-
-      chats = [{ id: Date.now(), title: "Welcome Chat", pinned: false, messages: [] }];
-      activeChatId = chats[0].id;
-      saveChats();
-      setWorkspaceMode("chat");
-      renderSidebarChats();
-      renderMessages();
-
-      deleteAccountForm.reset();
-      lockInterfaceAndShowAuth();
-    });
-
-    logoutBtn.addEventListener("click", () => {
-      setRememberedUser("");
-      lockInterfaceAndShowAuth();
-    });
-
-    // ================= CHATS & SIDEBAR LOGIC =================
-    function loadChats() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
-        }
-      } catch (e) {
-        console.error("Failed to load chats:", e);
-      }
-      return [{ id: 1, title: "Welcome Chat", pinned: false, messages: [] }];
-    }
-
-    function saveChats() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-      } catch (e) {
-        console.error("Failed to save chats:", e);
-      }
-    }
-
-    function getInitialActiveChatId() {
-      const pinnedChat = chats.find(c => c.pinned);
-      if (pinnedChat) return pinnedChat.id;
-      return chats.length > 0 ? chats[0].id : null;
-    }
-
-    function showPinnedSideMessage(chat) {
-      if (!chat || document.body.classList.contains("auth-locked")) return;
-      swipeToastText.textContent = `Continuing "${chat.title}".`;
-      swipeToast.style.transform = "translateX(0)";
-      swipeToast.style.opacity = "1";
-      swipeToast.classList.remove("hidden");
-    }
-
-    function dismissSideMessage() {
-      swipeToast.style.transform = "translateX(120%)";
-      swipeToast.style.opacity = "0";
-      setTimeout(() => {
-        swipeToast.classList.add("hidden");
-        swipeToast.style.transform = "translateX(0)";
-        swipeToast.style.opacity = "1";
-      }, 200);
-    }
-
-    let startX = null;
-    let currentDeltaX = 0;
-
-    swipeToast.addEventListener("pointerdown", (e) => {
-      if (e.target === toastCloseBtn) return;
-      startX = e.clientX;
-      currentDeltaX = 0;
-      swipeToast.style.transition = "none";
-      swipeToast.setPointerCapture(e.pointerId);
-    });
-
-    swipeToast.addEventListener("pointermove", (e) => {
-      if (startX === null) return;
-      currentDeltaX = e.clientX - startX;
-      if (currentDeltaX > 0) {
-        swipeToast.style.transform = `translateX(${currentDeltaX}px)`;
-        swipeToast.style.opacity = String(Math.max(0.15, 1 - currentDeltaX / 220));
-      }
-    });
-
-    function finishSwipe() {
-      if (startX === null) return;
-      swipeToast.style.transition = "transform 0.2s ease, opacity 0.2s ease";
-      if (currentDeltaX > 75) {
-        dismissSideMessage();
-      } else {
-        swipeToast.style.transform = "translateX(0)";
-        swipeToast.style.opacity = "1";
-      }
-      startX = null;
-      currentDeltaX = 0;
-    }
-
-    swipeToast.addEventListener("pointerup", finishSwipe);
-    swipeToast.addEventListener("pointercancel", finishSwipe);
-    toastCloseBtn.addEventListener("click", dismissSideMessage);
-
-    toggleSidebarBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("collapsed");
-      closeActionMenu();
-    });
-
-    function createChatItemElement(chat) {
-      const isSelectedChat = currentMode === "chat" && chat.id === activeChatId;
-      const item = document.createElement("div");
-      item.className = `chat-item ${isSelectedChat ? "active" : ""}`;
-      item.onclick = () => switchChat(chat.id);
-
-      const mainPart = document.createElement("div");
-      mainPart.className = "chat-item-main";
-      mainPart.innerHTML = `
-        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-        <span class="chat-title-text">${escapeHTML(chat.title)}</span>
-        ${chat.pinned ? '<span class="pin-indicator" title="Pinned">📌</span>' : ""}
-      `;
-
-      const dotsBtn = document.createElement("button");
-      dotsBtn.type = "button";
-      dotsBtn.className = "dots-btn";
-      dotsBtn.title = "Chat options";
-      dotsBtn.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
-      dotsBtn.onclick = (e) => {
-        e.stopPropagation();
-        openActionMenu(chat.id, dotsBtn);
+      rec.onresult = (ev) => {
+        const spoken = ev.results[0][0].transcript;
+        userInput.value = (userInput.value ? userInput.value + " " : "") + spoken;
+        userInput.focus();
       };
-
-      item.appendChild(mainPart);
-      item.appendChild(dotsBtn);
-      return item;
-    }
-
-    function renderSidebarChats() {
-      chatHistoryContainer.innerHTML = "";
-
-      const pinnedChats = chats.filter(c => c.pinned);
-      const recentChats = chats.filter(c => !c.pinned);
-
-      if (pinnedChats.length > 0) {
-        const pinnedLabel = document.createElement("div");
-        pinnedLabel.className = "section-label";
-        pinnedLabel.textContent = "Pinned";
-        chatHistoryContainer.appendChild(pinnedLabel);
-
-        pinnedChats.forEach(chat => {
-          chatHistoryContainer.appendChild(createChatItemElement(chat));
-        });
-      }
-
-      const recentLabel = document.createElement("div");
-      recentLabel.className = "section-label";
-      recentLabel.textContent = "Recent";
-      chatHistoryContainer.appendChild(recentLabel);
-
-      if (recentChats.length === 0 && pinnedChats.length === 0) {
-        const emptyNote = document.createElement("div");
-        emptyNote.style.cssText = "padding: 10px 14px; font-size: 0.82rem; color: var(--text-secondary);";
-        emptyNote.textContent = "No chats yet";
-        chatHistoryContainer.appendChild(emptyNote);
-      } else {
-        recentChats.forEach(chat => {
-          chatHistoryContainer.appendChild(createChatItemElement(chat));
-        });
-      }
-    }
-
-    function openActionMenu(chatId, triggerEl) {
-      const chat = chats.find(c => c.id === chatId);
-      if (!chat) return;
-
-      menuTargetChatId = chatId;
-      menuPinLabel.textContent = chat.pinned ? "Unpin chat" : "Pin chat";
-
-      const rect = triggerEl.getBoundingClientRect();
-      actionMenu.classList.add("open");
-
-      const menuWidth = 150;
-      const left = Math.min(window.innerWidth - menuWidth - 12, rect.right + 6);
-      const top = Math.min(window.innerHeight - 96, rect.top);
-
-      actionMenu.style.left = `${Math.max(12, left)}px`;
-      actionMenu.style.top = `${Math.max(12, top)}px`;
-    }
-
-    function closeActionMenu() {
-      actionMenu.classList.remove("open");
-      menuTargetChatId = null;
-    }
-
-    menuPinBtn.addEventListener("click", () => {
-      if (menuTargetChatId === null) return;
-      const target = chats.find(c => c.id === menuTargetChatId);
-      if (target) {
-        const nextPinnedState = !target.pinned;
-        if (nextPinnedState) {
-          chats.forEach(c => { c.pinned = false; });
-          target.pinned = true;
-          activeChatId = target.id;
-        } else {
-          target.pinned = false;
-        }
-        saveChats();
-        renderSidebarChats();
-        renderMessages();
-      }
-      closeActionMenu();
+      rec.onend = () => {
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 Mic";
+      };
+      rec.start();
     });
 
-    menuDeleteBtn.addEventListener("click", () => {
-      if (menuTargetChatId === null) return;
-      const deletedId = menuTargetChatId;
-      chats = chats.filter(c => c.id !== deletedId);
+    // 4. Astra Live Mode
+    const liveOverlay = document.getElementById("astra-live-overlay");
+    const liveOrb = document.getElementById("astra-orb");
+    const liveStatus = document.getElementById("astra-live-status");
+    const moods = [
+      { name: "Cosmic", label: "Mode: Cosmic Pulse", cls: "" },
+      { name: "Study Focus", label: "Mode: Study Focus (Step-by-step)", cls: "study" },
+      { name: "Quick Answers", label: "Mode: Quick Lightning Answers", cls: "quick" },
+    ];
+    let moodIdx = 0;
 
-      if (chats.length === 0) {
-        chats = [{ id: Date.now(), title: "New chat", pinned: false, messages: [] }];
-      }
-
-      if (activeChatId === deletedId) {
-        activeChatId = getInitialActiveChatId();
-      }
-
-      saveChats();
-      renderSidebarChats();
-      renderMessages();
-      closeActionMenu();
+    document.getElementById("astra-live-btn").addEventListener("click", () => {
+      window.astraLiveActive = true;
+      liveOverlay.style.display = "flex";
     });
 
-    document.addEventListener("click", (e) => {
-      if (!actionMenu.contains(e.target) && !e.target.closest(".dots-btn")) {
-        closeActionMenu();
-      }
+    document.getElementById("astra-live-close-btn").addEventListener("click", () => {
+      window.astraLiveActive = false;
+      window.speechSynthesis?.cancel();
+      liveOrb.classList.remove("speaking");
+      liveOverlay.style.display = "none";
     });
 
-    function formatBotResponse(rawText) {
-      let escaped = escapeHTML(rawText);
+    document.getElementById("astra-live-mood-btn").addEventListener("click", () => {
+      moodIdx = (moodIdx + 1) % moods.length;
+      window.astraLiveMood = moods[moodIdx].name;
+      document.getElementById("astra-live-mood-label").textContent = moods[moodIdx].label;
+      liveOrb.className = moods[moodIdx].cls;
+    });
 
-      escaped = escaped.replace(/```([\s\S]*?)```/g, (_, code) => {
-        return `<pre><code>${code.trim()}</code></pre>`;
-      });
+    document.getElementById("astra-live-snap-btn").addEventListener("click", () => {
+      fileInput.click();
+      liveStatus.textContent = "Pick an image or PDF, then tap Start Talking to ask about it!";
+    });
 
-      escaped = escaped.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-      escaped = escaped.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      escaped = escaped.replace(/\n/g, "<br>");
-      return escaped;
+    function speakAstraReply(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ""));
+      utter.rate = 1.03;
+      utter.onstart = () => liveOrb.classList.add("speaking");
+      utter.onend = () => {
+        liveOrb.classList.remove("speaking");
+        if (window.astraLiveActive) startLiveTurn();
+      };
+      window.speechSynthesis.speak(utter);
     }
 
-    function getUserAvatarHTML() {
-      const userObj = getCurrentUserObject();
-      const username = getRememberedUser();
-      if (userObj && userObj.avatarDataUrl) {
-        return `<img src="${userObj.avatarDataUrl}" alt="You" />`;
-      }
-      return escapeHTML((username && username.charAt(0).toUpperCase()) || "A");
-    }
-
-    function renderMessages() {
-      const currentChat = chats.find(c => c.id === activeChatId);
-      chatContent.innerHTML = "";
-
-      if (!currentChat || currentChat.messages.length === 0) {
-        chatContent.innerHTML = `
-          <div class="welcome-screen">
-            <div class="welcome-hero-avatar">
-              <svg><use href="#astra-avatar-svg"/></svg>
-            </div>
-            <h1>Astra</h1>
-            <p>Serious. Funny. Zero flattery.</p>
-          </div>
-        `;
+    async function startLiveTurn() {
+      if (!SpeechRec) {
+        liveStatus.textContent = "Speech recognition is supported in Chrome or Edge.";
         return;
       }
+      const rec = new SpeechRec();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      liveStatus.textContent = "Listening to you...";
 
-      currentChat.messages.forEach(msg => {
-        const row = document.createElement("div");
-        row.className = "message-row";
-
-        if (msg.sender === "user") {
-          row.innerHTML = `
-            <div class="user-message-wrap">
-              <div class="user-bubble">${escapeHTML(msg.text)}</div>
-              <div class="user-msg-avatar">${getUserAvatarHTML()}</div>
-            </div>
-          `;
-        } else {
-          const errorClass = msg.isError ? " bot-error" : "";
-          row.innerHTML = `
-            <div class="bot-bubble">
-              <div class="bot-astra-avatar">
-                <svg><use href="#astra-avatar-svg"/></svg>
-              </div>
-              <div class="bot-text${errorClass}">${formatBotResponse(msg.text)}</div>
-            </div>
-          `;
-        }
-        chatContent.appendChild(row);
-      });
-
-      chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
-    }
-
-    function appendThinkingIndicator() {
-      const row = document.createElement("div");
-      row.className = "message-row";
-      row.id = "thinking-indicator";
-      row.innerHTML = `
-        <div class="bot-bubble">
-          <div class="bot-astra-avatar">
-            <svg><use href="#astra-avatar-svg"/></svg>
-          </div>
-          <div class="bot-text thinking-dots">Thinking...</div>
-        </div>
-      `;
-      chatContent.appendChild(row);
-      chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
-    }
-
-    function removeThinkingIndicator() {
-      const indicator = document.getElementById("thinking-indicator");
-      if (indicator) indicator.remove();
-    }
-
-    function switchChat(id) {
-      if (isGenerating) return;
-      activeChatId = id;
-      setWorkspaceMode("chat");
-      renderMessages();
-      closeActionMenu();
-    }
-
-    newChatBtn.addEventListener("click", () => {
-      if (isGenerating) return;
-      const newId = Date.now();
-      chats.unshift({
-        id: newId,
-        title: "New chat",
-        pinned: false,
-        messages: []
-      });
-      activeChatId = newId;
-      setWorkspaceMode("chat");
-      saveChats();
-      renderSidebarChats();
-      renderMessages();
-      closeActionMenu();
-    });
-
-    async function fetchGeminiReply(chatHistoryMessages) {
-      const list = Array.isArray(chatHistoryMessages) ? chatHistoryMessages : [];
-  const lastMsg = list[list.length - 1];
-  const latestText =
-    typeof lastMsg === "string"
-      ? lastMsg
-      : lastMsg?.text || lastMsg?.content || lastMsg?.parts?.[0]?.text || "";
-
-  const proxyRes = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: latestText,
-      messages: list,
-    }),
-  });
-
-  const proxyData = await proxyRes.json();
-  if (!proxyRes.ok) {
-    throw new Error(proxyData.error || "Failed to get reply from /api/chat");
-  }
-  if (proxyData.reply) {
-    return proxyData.reply;
-}
-      
-          
-      
-    
-
-      const contents = chatHistoryMessages
-        .filter(m => !m.isError)
-        .map(m => ({
-          role: m.sender === "user" ? "user" : "model",
-          parts: [{ text: m.text }]
-        }));
-
-      const response = await fetch(GEMINI_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: buildAstraSystemInstruction() }]
-          },
-          contents
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        const apiMessage = data?.error?.message || `Request failed (${response.status})`;
-        throw new Error(apiMessage);
-      }
-
-      const replyText = data?.candidates?.[0]?.content?.parts
-        ?.map(p => p.text || "")
-        .join("")
-        .trim();
-
-      if (!replyText) {
-        throw new Error("No response text returned from Astra.");
-      }
-
-      return replyText;
-    }
-
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (isGenerating) return;
-
-      const text = userInput.value.trim();
-      if (!text) return;
-
-      const targetChatId = activeChatId;
-      const currentChat = chats.find(c => c.id === targetChatId);
-      if (!currentChat) return;
-
-      if (currentChat.messages.length === 0) {
-        currentChat.title = text.length > 26 ? text.slice(0, 26) + "..." : text;
-      }
-      currentChat.messages.push({ sender: "user", text });
-
-      userInput.value = "";
-      isGenerating = true;
-      askBtn.disabled = true;
-
-      saveChats();
-      renderSidebarChats();
-      renderMessages();
-      appendThinkingIndicator();
-
-      try {
-        const reply = await fetchGeminiReply(currentChat.messages);
-        currentChat.messages.push({ sender: "bot", text: reply });
-      } catch (err) {
-        currentChat.messages.push({
-          sender: "bot",
-          text: err.message || "Something went wrong calling Astra.",
-          isError: true
-        });
-      } finally {
-        isGenerating = false;
-        askBtn.disabled = false;
-        removeThinkingIndicator();
-        saveChats();
-        renderSidebarChats();
-        if (activeChatId === targetChatId && currentMode === "chat") {
-          renderMessages();
-        }
-      }
-    });
-
-    // ================= CHESS ENGINE (EASY / MEDIUM / HARD + PLAIN BOARD) =================
-    const PIECE_GLYPHS = {
-      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
-      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
-    };
-
-    const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
-
-    const chessBoardEl = document.getElementById("chess-board");
-    const chessTurnLabel = document.getElementById("chess-turn-label");
-    const chessModeBadge = document.getElementById("chess-mode-badge");
-    const astraChessNote = document.getElementById("astra-chess-note");
-    const chessMovesBox = document.getElementById("chess-moves-box");
-    const modeVsAstraBtn = document.getElementById("mode-vs-astra");
-    const modePlainBoardBtn = document.getElementById("mode-plain-board");
-    const chessDifficultyGroup = document.getElementById("chess-difficulty-group");
-    const difficultyBtns = document.querySelectorAll(".diff-btn");
-    const chessUndoBtn = document.getElementById("chess-undo-btn");
-    const chessResetBtn = document.getElementById("chess-reset-btn");
-
-    let chessSubmode = "vs_astra"; // "vs_astra" | "plain"
-    let chessDifficulty = "medium"; // "easy" | "medium" | "hard"
-    let chessState = createInitialChessState();
-    let selectedSquare = null;
-    let legalTargets = [];
-    let moveHistory = [];
-
-    function createInitialChessState() {
-      return {
-        turn: "w",
-        board: [
-          ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
-          ["bP", "bP", "bP", "bP", "bP", "bP", "bP", "bP"],
-          [null, null, null, null, null, null, null, null],
-          [null, null, null, null, null, null, null, null],
-          [null, null, null, null, null, null, null, null],
-          [null, null, null, null, null, null, null, null],
-          ["wP", "wP", "wP", "wP", "wP", "wP", "wP", "wP"],
-          ["wR", "wN", "wB", "wQ", "wK", "wB", "wN", "wR"]
-        ],
-        gameOver: false
-      };
-    }
-
-    function cloneBoard(board) {
-      return board.map(row => row.slice());
-    }
-
-    function inBounds(r, c) {
-      return r >= 0 && r < 8 && c >= 0 && c < 8;
-    }
-
-    function toAlgebraic(r, c) {
-      return `${"abcdefgh"[c]}${8 - r}`;
-    }
-
-    function getPseudoMovesForPiece(board, r, c) {
-      const piece = board[r][c];
-      if (!piece) return [];
-      const color = piece[0];
-      const type = piece[1];
-      const enemy = color === "w" ? "b" : "w";
-      const moves = [];
-
-      const addSlide = (dr, dc) => {
-        let nr = r + dr;
-        let nc = c + dc;
-        while (inBounds(nr, nc)) {
-          if (!board[nr][nc]) {
-            moves.push({ toR: nr, toC: nc });
-          } else {
-            if (board[nr][nc][0] === enemy) {
-              moves.push({ toR: nr, toC: nc });
-            }
-            break;
-          }
-          nr += dr;
-          nc += dc;
+      rec.onresult = async (ev) => {
+        const said = ev.results[0][0].transcript;
+        liveStatus.textContent = `You: "${said}" — Astra is thinking...`;
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: said,
+              attachment: window.pendingAttachment,
+              liveMode: true,
+              mood: window.astraLiveMood,
+            }),
+          });
+          window.pendingAttachment = null;
+          updateAttachmentBadge();
+          const data = await res.json();
+          const reply = data.reply || data.error || "Sorry, try again.";
+          liveStatus.textContent = reply;
+          speakAstraReply(reply);
+        } catch (err) {
+          liveStatus.textContent = "Connection error—tap Start Talking to retry.";
         }
       };
-
-      if (type === "P") {
-        const dir = color === "w" ? -1 : 1;
-        const startRow = color === "w" ? 6 : 1;
-        if (inBounds(r + dir, c) && !board[r + dir][c]) {
-          moves.push({ toR: r + dir, toC: c });
-          if (r === startRow && inBounds(r + 2 * dir, c) && !board[r + 2 * dir][c]) {
-            moves.push({ toR: r + 2 * dir, toC: c });
-          }
-        }
-        [-1, 1].forEach(dc => {
-          const nr = r + dir;
-          const nc = c + dc;
-          if (inBounds(nr, nc) && board[nr][nc] && board[nr][nc][0] === enemy) {
-            moves.push({ toR: nr, toC: nc });
-          }
-        });
-      } else if (type === "N") {
-        const jumps = [
-          [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-          [1, -2], [1, 2], [2, -1], [2, 1]
-        ];
-        jumps.forEach(([dr, dc]) => {
-          const nr = r + dr;
-          const nc = c + dc;
-          if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === enemy)) {
-            moves.push({ toR: nr, toC: nc });
-          }
-        });
-      } else if (type === "B") {
-        addSlide(-1, -1); addSlide(-1, 1); addSlide(1, -1); addSlide(1, 1);
-      } else if (type === "R") {
-        addSlide(-1, 0); addSlide(1, 0); addSlide(0, -1); addSlide(0, 1);
-      } else if (type === "Q") {
-        addSlide(-1, -1); addSlide(-1, 1); addSlide(1, -1); addSlide(1, 1);
-        addSlide(-1, 0); addSlide(1, 0); addSlide(0, -1); addSlide(0, 1);
-      } else if (type === "K") {
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (dr === 0 && dc === 0) continue;
-            const nr = r + dr;
-            const nc = c + dc;
-            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === enemy)) {
-              moves.push({ toR: nr, toC: nc });
-            }
-          }
-        }
-      }
-
-      return moves;
+      rec.onerror = () => {
+        liveStatus.textContent = "Didn't catch that—tap Start Talking to speak again.";
+      };
+      rec.start();
     }
 
-    function isKingInCheck(board, color) {
-      let kingPos = null;
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          if (board[r][c] === `${color}K`) {
-            kingPos = { r, c };
-            break;
-          }
-        }
-      }
-      if (!kingPos) return true;
-
-      const enemy = color === "w" ? "b" : "w";
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          if (board[r][c] && board[r][c][0] === enemy) {
-            const attacks = getPseudoMovesForPiece(board, r, c);
-            if (attacks.some(m => m.toR === kingPos.r && m.toC === kingPos.c)) {
-              return true;
-            }
-          }
-        }
-      }
-      return false;
-    }
-
-    function getLegalMovesForSquare(board, r, c) {
-      const piece = board[r][c];
-      if (!piece) return [];
-      const color = piece[0];
-      const pseudo = getPseudoMovesForPiece(board, r, c);
-
-      return pseudo.filter(m => {
-        const nextBoard = cloneBoard(board);
-        nextBoard[m.toR][m.toC] = piece;
-        nextBoard[r][c] = null;
-        return !isKingInCheck(nextBoard, color);
-      });
-    }
-
-    function getAllLegalMoves(board, color) {
-      const all = [];
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          if (board[r][c] && board[r][c][0] === color) {
-            getLegalMovesForSquare(board, r, c).forEach(m => {
-              all.push({ fromR: r, fromC: c, toR: m.toR, toC: m.toC });
-            });
-          }
-        }
-      }
-      return all;
-    }
-
-    function simulateMoveOnBoard(board, move) {
-      const next = cloneBoard(board);
-      const moving = next[move.fromR][move.fromC];
-      let placed = moving;
-      if (moving === "wP" && move.toR === 0) placed = "wQ";
-      if (moving === "bP" && move.toR === 7) placed = "bQ";
-      next[move.toR][move.toC] = placed;
-      next[move.fromR][move.fromC] = null;
-      return next;
-    }
-
-    function evaluateBoardForBlack(board) {
-      let score = 0;
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const piece = board[r][c];
-          if (!piece) continue;
-          const base = PIECE_VALUES[piece[1]] || 0;
-          const centerBonus = (3.5 - Math.abs(3.5 - r)) * 4 + (3.5 - Math.abs(3.5 - c)) * 4;
-          const advanceBonus = piece[1] === "P" ? (piece[0] === "b" ? r * 6 : (7 - r) * 6) : 0;
-          const total = base + (piece[1] !== "K" ? centerBonus : 0) + advanceBonus;
-          if (piece[0] === "b") score += total;
-          else score -= total;
-        }
-      }
-      return score;
-    }
-
-    function pickAstraMove(board) {
-      const blackMoves = getAllLegalMoves(board, "b");
-      if (blackMoves.length === 0) return null;
-
-      if (chessDifficulty === "easy") {
-        if (Math.random() < 0.72) {
-          return blackMoves[Math.floor(Math.random() * blackMoves.length)];
-        }
-      }
-
-      if (chessDifficulty === "medium" || chessDifficulty === "easy") {
-        let bestScore = -Infinity;
-        let bestMoves = [];
-
-        blackMoves.forEach(m => {
-          const next = simulateMoveOnBoard(board, m);
-          let score = evaluateBoardForBlack(next) + Math.random() * 22;
-          if (board[m.toR][m.toC]) score += 35;
-          if (isKingInCheck(next, "w")) score += 30;
-
-          if (score > bestScore) {
-            bestScore = score;
-            bestMoves = [m];
-          } else if (Math.abs(score - bestScore) < 2) {
-            bestMoves.push(m);
-          }
-        });
-
-        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
-      }
-
-      let bestScore = -Infinity;
-      let bestMoves = [];
-
-      for (const bMove of blackMoves) {
-        const afterBlack = simulateMoveOnBoard(board, bMove);
-        const whiteReplies = getAllLegalMoves(afterBlack, "w");
-
-        let replyScore;
-        if (whiteReplies.length === 0) {
-          replyScore = isKingInCheck(afterBlack, "w") ? 99999 : 0;
-        } else {
-          let worstForBlack = Infinity;
-          for (const wMove of whiteReplies) {
-            const afterWhite = simulateMoveOnBoard(afterBlack, wMove);
-            const evalVal = evaluateBoardForBlack(afterWhite);
-            if (evalVal < worstForBlack) {
-              worstForBlack = evalVal;
-            }
-          }
-          replyScore = worstForBlack;
-        }
-
-        if (isKingInCheck(afterBlack, "w")) replyScore += 20;
-
-        if (replyScore > bestScore) {
-          bestScore = replyScore;
-          bestMoves = [bMove];
-        } else if (Math.abs(replyScore - bestScore) < 0.5) {
-          bestMoves.push(bMove);
-        }
-      }
-
-      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
-    }
-
-    function applyChessMove(fromR, fromC, toR, toC, isAstraMove = false) {
-      const moving = chessState.board[fromR][fromC];
-      if (!moving) return;
-
-      const captured = chessState.board[toR][toC];
-      moveHistory.push({
-        fromR, fromC, toR, toC,
-        moving, captured,
-        prevTurn: chessState.turn,
-        prevGameOver: chessState.gameOver
-      });
-
-      let placedPiece = moving;
-      if (moving === "wP" && toR === 0) placedPiece = "wQ";
-      if (moving === "bP" && toR === 7) placedPiece = "bQ";
-
-      chessState.board[toR][toC] = placedPiece;
-      chessState.board[fromR][fromC] = null;
-      chessState.turn = chessState.turn === "w" ? "b" : "w";
-
-      const nextLegal = getAllLegalMoves(chessState.board, chessState.turn);
-      const inCheck = isKingInCheck(chessState.board, chessState.turn);
-      const arhamAge = getArhamCurrentAge();
-
-      if (nextLegal.length === 0) {
-        chessState.gameOver = true;
-        if (inCheck) {
-          astraChessNote.textContent =
-            chessState.turn === "b"
-              ? `Checkmate. Fine, you survived ${chessDifficulty} mode. Don't let it go to your head.`
-              : `Checkmate on ${chessDifficulty} mode. Losing to a ${arhamAge}-year-old's bot is completely normal.`;
-        } else {
-          astraChessNote.textContent = "Stalemate. A surprisingly balanced way to end a mediocre game.";
-        }
-      } else if (chessSubmode === "vs_astra" && !isAstraMove) {
-        if (captured) {
-          astraChessNote.textContent = `Oh, you took a ${captured[1]}. Cute. Let's see how you handle losing your own pieces.`;
-        } else {
-          astraChessNote.textContent = "Noted. Calculating...";
-        }
-      } else if (chessSubmode === "vs_astra" && isAstraMove) {
-        if (inCheck) {
-          astraChessNote.textContent = `Check. ${toAlgebraic(fromR, fromC)}→${toAlgebraic(toR, toC)}. Protect your king before it gets awkward.`;
-        } else if (captured) {
-          astraChessNote.textContent = `Took your ${captured[1]} at ${toAlgebraic(toR, toC)}. Free pieces are my favorite.`;
-        } else {
-          astraChessNote.textContent = `Played ${toAlgebraic(fromR, fromC)}→${toAlgebraic(toR, toC)} (${chessDifficulty}). Still waiting for a threat.`;
-        }
-      }
-
-      selectedSquare = null;
-      legalTargets = [];
-      renderChessBoard();
-
-      if (chessSubmode === "vs_astra" && !chessState.gameOver && chessState.turn === "b") {
-        setTimeout(() => {
-          const aiMove = pickAstraMove(chessState.board);
-          if (aiMove) {
-            applyChessMove(aiMove.fromR, aiMove.fromC, aiMove.toR, aiMove.toC, true);
-          }
-        }, 240);
-      }
-    }
-
-    function handleSquareClick(r, c) {
-      if (chessState.gameOver) return;
-      if (chessSubmode === "vs_astra" && chessState.turn !== "w") return;
-
-      const clickedPiece = chessState.board[r][c];
-      const isTarget = legalTargets.some(t => t.toR === r && t.toC === c);
-
-      if (selectedSquare && isTarget) {
-        applyChessMove(selectedSquare.r, selectedSquare.c, r, c, false);
-        return;
-      }
-
-      if (clickedPiece && clickedPiece[0] === chessState.turn) {
-        selectedSquare = { r, c };
-        legalTargets = getLegalMovesForSquare(chessState.board, r, c);
-      } else {
-        selectedSquare = null;
-        legalTargets = [];
-      }
-      renderChessBoard();
-    }
-
-    function formatLevelLabel(lvl) {
-      return lvl.charAt(0).toUpperCase() + lvl.slice(1);
-    }
-
-    function renderChessBoard() {
-      chessBoardEl.innerHTML = "";
-
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const sq = document.createElement("div");
-          const isLight = (r + c) % 2 === 0;
-          sq.className = `chess-square ${isLight ? "light" : "dark"}`;
-
-          if (selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
-            sq.classList.add("selected");
-          }
-
-          const isLegal = legalTargets.some(t => t.toR === r && t.toC === c);
-          if (isLegal) {
-            if (chessState.board[r][c]) sq.classList.add("legal-capture");
-            else sq.classList.add("legal-target");
-          }
-
-          const piece = chessState.board[r][c];
-          if (piece) {
-            sq.textContent = PIECE_GLYPHS[piece] || "";
-          }
-
-          sq.addEventListener("click", () => handleSquareClick(r, c));
-          chessBoardEl.appendChild(sq);
-        }
-      }
-
-      if (chessState.gameOver) {
-        chessTurnLabel.textContent = "Game over";
-      } else {
-        chessTurnLabel.textContent = chessState.turn === "w" ? "White to move" : "Black to move";
-      }
-
-      chessModeBadge.textContent =
-        chessSubmode === "vs_astra"
-          ? `vs Astra (${formatLevelLabel(chessDifficulty)})`
-          : "Plain Board (2P / Free)";
-
-      if (moveHistory.length === 0) {
-        chessMovesBox.textContent = "No moves yet.";
-      } else {
-        chessMovesBox.innerHTML = moveHistory
-          .map((m, idx) => {
-            const side = m.moving[0] === "w" ? "W" : "B";
-            return `${idx + 1}. [${side}] ${m.moving[1]} ${toAlgebraic(m.fromR, m.fromC)}→${toAlgebraic(m.toR, m.toC)}`;
-          })
-          .join("<br>");
-        chessMovesBox.scrollTop = chessMovesBox.scrollHeight;
-      }
-    }
-
-    function resetChessBoard() {
-      chessState = createInitialChessState();
-      selectedSquare = null;
-      legalTargets = [];
-      moveHistory = [];
-      astraChessNote.textContent =
-        chessSubmode === "vs_astra"
-          ? `Fresh board (${formatLevelLabel(chessDifficulty)}). Try not to blunder on turn two.`
-          : "Plain board ready. Play both sides or test any setup.";
-      renderChessBoard();
-    }
-
-    modeVsAstraBtn.addEventListener("click", () => {
-      chessSubmode = "vs_astra";
-      modeVsAstraBtn.classList.add("active");
-      modePlainBoardBtn.classList.remove("active");
-      chessDifficultyGroup.classList.remove("hidden");
-      resetChessBoard();
-    });
-
-    modePlainBoardBtn.addEventListener("click", () => {
-      chessSubmode = "plain";
-      modePlainBoardBtn.classList.add("active");
-      modeVsAstraBtn.classList.remove("active");
-      chessDifficultyGroup.classList.add("hidden");
-      resetChessBoard();
-    });
-
-    difficultyBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        chessDifficulty = btn.dataset.level;
-        difficultyBtns.forEach(b => b.classList.toggle("active", b === btn));
-        resetChessBoard();
-      });
-    });
-
-    chessResetBtn.addEventListener("click", resetChessBoard);
-
-    chessUndoBtn.addEventListener("click", () => {
-      if (moveHistory.length === 0) return;
-      const stepsToUndo =
-        chessSubmode === "vs_astra" && moveHistory.length >= 2 && chessState.turn === "w" ? 2 : 1;
-
-      for (let i = 0; i < stepsToUndo && moveHistory.length > 0; i++) {
-        const last = moveHistory.pop();
-        chessState.board[last.fromR][last.fromC] = last.moving;
-        chessState.board[last.toR][last.toC] = last.captured;
-        chessState.turn = last.prevTurn;
-        chessState.gameOver = last.prevGameOver;
-      }
-
-      selectedSquare = null;
-      legalTargets = [];
-      astraChessNote.textContent = "Undid that move. Second thoughts already?";
-      renderChessBoard();
-    });
-
-    function escapeHTML(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // Initialize UI
-    renderSidebarChats();
-    renderMessages();
-    renderChessBoard();
-
-    const rememberedUser = getRememberedUser();
-    if (rememberedUser) {
-      unlockInterface(rememberedUser);
-    } else {
-      authOverlay.classList.add("open");
-    }
+    document.getElementById("astra-live-talk-btn").addEventListener("click", startLiveTurn);
   </script>
-
 </body>
 </html>
-<script>window.USE_SERVER_PROXY = true; window.CHAT_ENDPOINT = "/api/chat";</script>
