@@ -9,41 +9,34 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const prompt = (body.message || body.prompt || "").trim();
-    if (!prompt) {
-      return res.status(400).json({ error: "Message is required" });
-    }
-
-    const model = body.model || "gemini-3.5-flash-lite";
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    const { systemInstruction, contents } = req.body || {};
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
+          ...(systemInstruction ? { systemInstruction } : {}),
+          contents: Array.isArray(contents) ? contents : []
+        })
       }
     );
 
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status).json({
-        error: data?.error?.message || "Gemini API request failed",
+    const data = await geminiRes.json();
+    if (!geminiRes.ok) {
+      return res.status(geminiRes.status).json({
+        error: data?.error?.message || "Gemini request failed"
       });
     }
 
     const reply =
       data?.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text || "")
-        .join("") || "No reply returned.";
+        ?.map((p) => p.text || "")
+        .join("")
+        .trim() || "";
 
     return res.status(200).json({ reply });
   } catch (err) {
-    return res.status(500).json({ error: err.message || "Server error" });
+    return res.status(500).json({ error: "Server error calling Gemini" });
   }
 }
