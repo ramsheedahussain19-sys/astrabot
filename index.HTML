@@ -1,610 +1,88 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Astra</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #070b14;
-      color: #f1f5f9;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      background: #0d1424;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    }
-    .brand {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #93c5fd;
-    }
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    button {
-      font-family: inherit;
-      cursor: pointer;
-    }
-    .btn {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 14px;
-      transition: 0.18s;
-    }
-    .btn:hover {
-      background: #334155;
-    }
-    .btn-primary {
-      background: #3b82f6;
-      border-color: #60a5fa;
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .btn-primary:hover {
-      background: #2563eb;
-    }
-    #chat-container {
-      flex: 1;
-      max-width: 820px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 20px 16px 145px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
-    }
-    .msg {
-      max-width: 82%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      line-height: 1.5;
-      font-size: 15px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: #2563eb;
-      color: #ffffff;
-    }
-    .msg.bot {
-      align-self: flex-start;
-      background: #111827;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      color: #e2e8f0;
-    }
-    .msg.error {
-      border-color: #ef4444;
-      color: #fca5a5;
-    }
-    .msg-footer {
-      margin-top: 8px;
-      display: flex;
-      gap: 8px;
-    }
-    .mini-dl {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #bfdbfe;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-    #composer-wrap {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(13, 20, 36, 0.96);
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      padding: 12px 16px;
-      backdrop-filter: blur(10px);
-    }
-    #composer {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    #userInput {
-      flex: 1;
-      background: #070b14;
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 15px;
-      outline: none;
-    }
-    #userInput:focus {
-      border-color: #60a5fa;
-    }
-    #welcome-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9000;
-    }
-    .welcome-card {
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 18px;
-      padding: 24px;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .welcome-card input {
-      background: #070b14;
-      color: #fff;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    #astra-dock {
-      position: fixed;
-      bottom: 74px;
-      right: 16px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      z-index: 9998;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      padding: 8px 12px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-    .astra-pill-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e6eeff;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
-      transition: 0.2s;
-    }
-    .astra-pill-btn:hover {
-      background: rgba(96, 165, 250, 0.28);
-    }
-    .astra-pill-btn.listening {
-      background: #e11d48;
-      border-color: #fb7185;
-      color: #fff;
-    }
-    #astra-file-badge {
-      position: fixed;
-      bottom: 122px;
-      right: 16px;
-      background: #1e293b;
-      color: #93c5fd;
-      padding: 6px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      display: none;
-      z-index: 9998;
-      border: 1px solid rgba(147, 197, 253, 0.35);
-    }
-    #astra-live-overlay {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at center, #131c38 0%, #060812 100%);
-      color: #fff;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 36px 20px;
-      z-index: 10000;
-    }
-    #astra-orb {
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #7dd3fc, #6366f1 60%, #1e1b4b);
-      box-shadow: 0 0 50px rgba(99, 102, 241, 0.7);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    #astra-orb.speaking {
-      transform: scale(1.14);
-      box-shadow: 0 0 80px rgba(56, 189, 248, 0.95);
-    }
-    #astra-orb.study {
-      background: radial-gradient(circle at 35% 35%, #6ee7b7, #059669 60%, #064e3b);
-      box-shadow: 0 0 55px rgba(16, 185, 129, 0.75);
-    }
-    #astra-orb.quick {
-      background: radial-gradient(circle at 35% 35%, #fcd34d, #ea580c 60%, #431407);
-      box-shadow: 0 0 55px rgba(249, 115, 22, 0.75);
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">✨ Astra</div>
-    <div class="header-actions">
-      <span id="user-display" style="font-size:13px;color:#94a3b8;">Guest</span>
-      <button type="button" class="btn" id="open-signin-btn">Sign In</button>
-      <button type="button" class="btn btn-primary" id="open-signup-btn">Log Up</button>
-    </div>
-  </header>
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
-  <main id="chat-container">
-    <div class="msg bot">Hi! I'm Astra. Ask me anything, talk with your mic, attach a file or image, try Astra Live, or download any reply.</div>
-  </main>
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: "Missing GEMINI_API_KEY on server" });
+  }
 
-  <div id="astra-file-badge"></div>
+  try {
+    const { message, messages, attachment, liveMode, mood } = req.body || {};
 
-  <div id="astra-dock">
-    <input type="file" id="astra-file-input" accept="image/*,.pdf,.txt" hidden />
-    <button type="button" class="astra-pill-btn" id="astra-attach-btn" title="Attach image or document">📎 Attach</button>
-    <button type="button" class="astra-pill-btn" id="astra-mic-btn" title="Speak into mic">🎤 Mic</button>
-    <button type="button" class="astra-pill-btn" id="astra-live-btn" title="Open Astra Live">✨ Astra Live</button>
-    <button type="button" class="astra-pill-btn" id="astra-save-btn" title="Download latest reply">⬇️ Save Reply</button>
-  </div>
+    const historyList = Array.isArray(messages) ? messages : [];
+    const contents = historyList
+      .filter((m) => m && typeof m.text === "string" && m.text.trim())
+      .slice(-12)
+      .map((m) => ({
+        role: m.sender === "user" ? "user" : "model",
+        parts: [{ text: m.text }]
+      }));
 
-  <div id="composer-wrap">
-    <form id="composer">
-      <input type="text" id="userInput" placeholder="Ask Astra anything..." autocomplete="off" />
-      <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
-    </form>
-  </div>
+    const userPrompt =
+      typeof message === "string" && message.trim()
+        ? message.trim()
+        : attachment?.name
+          ? `Please analyze the attached file: ${attachment.name}`
+          : "Hello";
 
-  <div id="welcome-modal">
-    <div class="welcome-card">
-      <h2 id="modal-title" style="font-size:18px;">Sign In to Astra</h2>
-      <input type="text" id="modal-name" placeholder="Enter your name" />
-      <div style="display:flex;gap:8px;justify-content:center;margin-top:4px;">
-        <button type="button" class="btn btn-primary" id="modal-save-btn">Continue</button>
-        <button type="button" class="btn" id="modal-close-btn">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="astra-live-overlay">
-    <div style="text-align:center;">
-      <div style="font-size:20px;font-weight:700;letter-spacing:0.5px;">✨ Astra Live</div>
-      <div id="astra-live-mood-label" style="font-size:13px;color:#93c5fd;margin-top:4px;">Mode: Cosmic Pulse</div>
-    </div>
-
-    <div id="astra-orb"></div>
-
-    <div id="astra-live-status" style="max-width:440px;text-align:center;font-size:15px;color:#cbd5e1;min-height:48px;">
-      Tap "Start Talking" and speak naturally.
-    </div>
-
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-      <button type="button" class="astra-pill-btn" id="astra-live-talk-btn">🎙️ Start Talking</button>
-      <button type="button" class="astra-pill-btn" id="astra-live-mood-btn">🪐 Switch Pulse</button>
-      <button type="button" class="astra-pill-btn" id="astra-live-snap-btn">📸 Snap &amp; Ask</button>
-      <button type="button" class="astra-pill-btn" id="astra-live-close-btn" style="background:#dc2626;">✕ End Live</button>
-    </div>
-  </div>
-
-  <script>
-    window.pendingAttachment = null;
-    window.astraLiveActive = false;
-    window.astraLiveMood = "Cosmic";
-    window.currentChat = { messages: [] };
-
-    const chatContainer = document.getElementById("chat-container");
-    const composer = document.getElementById("composer");
-    const userInput = document.getElementById("userInput");
-    const welcomeModal = document.getElementById("welcome-modal");
-    const modalTitle = document.getElementById("modal-title");
-    const modalName = document.getElementById("modal-name");
-    const userDisplay = document.getElementById("user-display");
-
-    function downloadText(filename, text) {
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+    const currentParts = [{ text: userPrompt }];
+    if (attachment?.base64) {
+      currentParts.push({
+        inlineData: {
+          mimeType: attachment.mimeType || "application/octet-stream",
+          data: attachment.base64
+        }
+      });
     }
 
-    function appendMessage(sender, text, isError = false) {
-      const div = document.createElement("div");
-      div.className = `msg ${sender}${isError ? " error" : ""}`;
-      const textNode = document.createElement("div");
-      textNode.textContent = text;
-      div.appendChild(textNode);
-
-      if (sender === "bot" && !isError) {
-        const footer = document.createElement("div");
-        footer.className = "msg-footer";
-        const dlBtn = document.createElement("button");
-        dlBtn.type = "button";
-        dlBtn.className = "mini-dl";
-        dlBtn.textContent = "⬇️ Download Answer";
-        dlBtn.addEventListener("click", () => {
-          downloadText(`astra-answer-${Date.now()}.txt`, text);
-        });
-        footer.appendChild(dlBtn);
-        div.appendChild(footer);
-      }
-
-      chatContainer.appendChild(div);
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-      window.currentChat.messages.push({ sender, text, isError });
+    const lastItem = contents[contents.length - 1];
+    if (!lastItem || lastItem.role !== "user") {
+      contents.push({ role: "user", parts: currentParts });
+    } else if (attachment?.base64) {
+      lastItem.parts = currentParts;
     }
 
-    function updateAttachmentBadge() {
-      const badge = document.getElementById("astra-file-badge");
-      if (!badge) return;
-      if (window.pendingAttachment) {
-        badge.style.display = "block";
-        badge.innerHTML = `Attached: <strong>${window.pendingAttachment.name}</strong> <button type="button" onclick="clearAstraAttachment()" style="margin-left:8px;background:none;border:none;color:#fca5a5;cursor:pointer;">✕</button>`;
-      } else {
-        badge.style.display = "none";
-        badge.innerHTML = "";
-      }
-    }
+    const moodNote =
+      mood === "Study Focus"
+        ? "Explain clearly step by step."
+        : mood === "Quick Answers"
+          ? "Keep answers brief and direct."
+          : "Be warm, helpful, and clear.";
 
-    function clearAstraAttachment() {
-      window.pendingAttachment = null;
-      const inp = document.getElementById("astra-file-input");
-      if (inp) inp.value = "";
-      updateAttachmentBadge();
-    }
+    const systemInstruction = {
+      parts: [
+        {
+          text: `You are Astra, a helpful AI assistant.${liveMode ? " You are in Astra Live voice mode, so keep replies natural and easy to speak aloud." : ""} ${moodNote}`
+        }
+      ]
+    };
 
-    async function fetchGeminiReply(chatHistoryMessages) {
-      const list = Array.isArray(chatHistoryMessages) ? chatHistoryMessages : [];
-      const lastMsg = list[list.length - 1];
-      const latestText =
-        typeof lastMsg === "string"
-          ? lastMsg
-          : lastMsg?.text || lastMsg?.content || lastMsg?.parts?.[0]?.text || "";
-
-      const attachmentToSend = window.pendingAttachment || null;
-      window.pendingAttachment = null;
-      updateAttachmentBadge();
-
-      const proxyRes = await fetch("/api/chat", {
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: latestText,
-          messages: list,
-          attachment: attachmentToSend,
-          liveMode: Boolean(window.astraLiveActive),
-          mood: window.astraLiveMood || "Cosmic",
-        }),
+        body: JSON.stringify({ systemInstruction, contents })
+      }
+    );
+
+    const data = await geminiRes.json();
+    if (!geminiRes.ok) {
+      return res.status(geminiRes.status).json({
+        error: data?.error?.message || "Gemini request failed"
       });
-
-      const proxyData = await proxyRes.json();
-      if (!proxyRes.ok) {
-        throw new Error(proxyData.error || "Failed to get reply from /api/chat");
-      }
-      return proxyData.reply || "No response received.";
     }
 
-    composer.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = userInput.value.trim();
-      if (!text && !window.pendingAttachment) return;
+    const reply =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("")
+        .trim() || "";
 
-      const displayText = text || `[Attached: ${window.pendingAttachment.name}]`;
-      appendMessage("user", displayText);
-      userInput.value = "";
-
-      const thinkingDiv = document.createElement("div");
-      thinkingDiv.className = "msg bot";
-      thinkingDiv.textContent = "Astra is thinking...";
-      chatContainer.appendChild(thinkingDiv);
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-
-      try {
-        const reply = await fetchGeminiReply(window.currentChat.messages);
-        thinkingDiv.remove();
-        appendMessage("bot", reply, false);
-      } catch (err) {
-        thinkingDiv.remove();
-        appendMessage("bot", err.message || "Something went wrong.", true);
-      }
-    });
-
-    // Sign In / Log Up modal
-    document.getElementById("open-signin-btn").addEventListener("click", () => {
-      modalTitle.textContent = "Sign In to Astra";
-      welcomeModal.style.display = "flex";
-    });
-    document.getElementById("open-signup-btn").addEventListener("click", () => {
-      modalTitle.textContent = "Create Astra Profile";
-      welcomeModal.style.display = "flex";
-    });
-    document.getElementById("modal-close-btn").addEventListener("click", () => {
-      welcomeModal.style.display = "none";
-    });
-    document.getElementById("modal-save-btn").addEventListener("click", () => {
-      const name = modalName.value.trim();
-      if (name) {
-        userDisplay.textContent = name;
-        localStorage.setItem("astra_user", name);
-      }
-      welcomeModal.style.display = "none";
-    });
-    const savedUser = localStorage.getItem("astra_user");
-    if (savedUser) userDisplay.textContent = savedUser;
-
-    // 1. Attach Image or Document (PDF/TXT)
-    const fileInput = document.getElementById("astra-file-input");
-    document.getElementById("astra-attach-btn").addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        alert("Please pick an image or PDF smaller than 3 MB.");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || "");
-        const base64 = dataUrl.split(",")[1] || "";
-        window.pendingAttachment = {
-          name: file.name,
-          mimeType: file.type || "application/pdf",
-          base64,
-        };
-        updateAttachmentBadge();
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // 2. Download Latest Astra Reply
-    document.getElementById("astra-save-btn").addEventListener("click", () => {
-      const msgs = window.currentChat?.messages || [];
-      const lastBot = [...msgs].reverse().find((m) => m.sender === "bot" && !m.isError && m.text);
-      const content = lastBot ? lastBot.text : "No Astra reply available yet.";
-      downloadText(`astra-note-${Date.now()}.txt`, content);
-    });
-
-    // 3. Mic Voice-to-Text into Chat Box
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    document.getElementById("astra-mic-btn").addEventListener("click", () => {
-      if (!SpeechRec) {
-        alert("Voice input works best in Chrome or Edge.");
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = "en-US";
-      rec.interimResults = false;
-      const micBtn = document.getElementById("astra-mic-btn");
-      micBtn.classList.add("listening");
-      micBtn.textContent = "🔴 Listening...";
-
-      rec.onresult = (ev) => {
-        const spoken = ev.results[0][0].transcript;
-        userInput.value = (userInput.value ? userInput.value + " " : "") + spoken;
-        userInput.focus();
-      };
-      rec.onend = () => {
-        micBtn.classList.remove("listening");
-        micBtn.textContent = "🎤 Mic";
-      };
-      rec.start();
-    });
-
-    // 4. Astra Live Mode
-    const liveOverlay = document.getElementById("astra-live-overlay");
-    const liveOrb = document.getElementById("astra-orb");
-    const liveStatus = document.getElementById("astra-live-status");
-    const moods = [
-      { name: "Cosmic", label: "Mode: Cosmic Pulse", cls: "" },
-      { name: "Study Focus", label: "Mode: Study Focus (Step-by-step)", cls: "study" },
-      { name: "Quick Answers", label: "Mode: Quick Lightning Answers", cls: "quick" },
-    ];
-    let moodIdx = 0;
-
-    document.getElementById("astra-live-btn").addEventListener("click", () => {
-      window.astraLiveActive = true;
-      liveOverlay.style.display = "flex";
-    });
-
-    document.getElementById("astra-live-close-btn").addEventListener("click", () => {
-      window.astraLiveActive = false;
-      window.speechSynthesis?.cancel();
-      liveOrb.classList.remove("speaking");
-      liveOverlay.style.display = "none";
-    });
-
-    document.getElementById("astra-live-mood-btn").addEventListener("click", () => {
-      moodIdx = (moodIdx + 1) % moods.length;
-      window.astraLiveMood = moods[moodIdx].name;
-      document.getElementById("astra-live-mood-label").textContent = moods[moodIdx].label;
-      liveOrb.className = moods[moodIdx].cls;
-    });
-
-    document.getElementById("astra-live-snap-btn").addEventListener("click", () => {
-      fileInput.click();
-      liveStatus.textContent = "Pick an image or PDF, then tap Start Talking to ask about it!";
-    });
-
-    function speakAstraReply(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ""));
-      utter.rate = 1.03;
-      utter.onstart = () => liveOrb.classList.add("speaking");
-      utter.onend = () => {
-        liveOrb.classList.remove("speaking");
-        if (window.astraLiveActive) startLiveTurn();
-      };
-      window.speechSynthesis.speak(utter);
-    }
-
-    async function startLiveTurn() {
-      if (!SpeechRec) {
-        liveStatus.textContent = "Speech recognition is supported in Chrome or Edge.";
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = "en-US";
-      rec.interimResults = false;
-      liveStatus.textContent = "Listening to you...";
-
-      rec.onresult = async (ev) => {
-        const said = ev.results[0][0].transcript;
-        liveStatus.textContent = `You: "${said}" — Astra is thinking...`;
-        try {
-          const res = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: said,
-              attachment: window.pendingAttachment,
-              liveMode: true,
-              mood: window.astraLiveMood,
-            }),
-          });
-          window.pendingAttachment = null;
-          updateAttachmentBadge();
-          const data = await res.json();
-          const reply = data.reply || data.error || "Sorry, try again.";
-          liveStatus.textContent = reply;
-          speakAstraReply(reply);
-        } catch (err) {
-          liveStatus.textContent = "Connection error—tap Start Talking to retry.";
-        }
-      };
-      rec.onerror = () => {
-        liveStatus.textContent = "Didn't catch that—tap Start Talking to speak again.";
-      };
-      rec.start();
-    }
-
-    document.getElementById("astra-live-talk-btn").addEventListener("click", startLiveTurn);
-  </script>
-</body>
-</html>
+    return res.status(200).json({ reply });
+  } catch (err) {
+    return res.status(500).json({ error: "Server error calling Gemini" });
+  }
+}
